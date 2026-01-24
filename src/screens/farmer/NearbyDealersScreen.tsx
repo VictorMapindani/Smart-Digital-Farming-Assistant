@@ -1,0 +1,307 @@
+import React, {useEffect, useState} from 'react';
+import {View, StyleSheet, FlatList, RefreshControl, Alert} from 'react-native';
+import {Card, Text, Button, Chip, ActivityIndicator} from 'react-native-paper';
+import {useNavigation} from '@react-navigation/native';
+import {dealerService} from '../../services/dealerService';
+import {locationService} from '../../services/locationService';
+import {Warehouse, Product} from '../../types';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+
+interface NearbyWarehouse extends Warehouse {
+  distance: number;
+  dealerName: string;
+  products?: Product[];
+}
+
+const NearbyDealersScreen = () => {
+  const navigation = useNavigation();
+  const [warehouses, setWarehouses] = useState<NearbyWarehouse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [locationError, setLocationError] = useState('');
+
+  useEffect(() => {
+    loadNearbyDealers();
+  }, []);
+
+  const loadNearbyDealers = async () => {
+    setLoading(true);
+    setLocationError('');
+
+    try {
+      // Request location permission
+      const hasPermission = await locationService.requestPermissions();
+      if (!hasPermission) {
+        setLocationError('Location permission is required');
+        setLoading(false);
+        setRefreshing(false);
+        return;
+      }
+
+      // Get current location
+      const location = await locationService.getCurrentLocation();
+
+      // Find nearby dealers
+      const nearbyWarehouses = await dealerService.findNearbyDealers(
+        location.latitude,
+        location.longitude,
+        50, // 50km radius
+      );
+
+      // Load products for each warehouse
+      const warehousesWithProducts = await Promise.all(
+        nearbyWarehouses.map(async warehouse => {
+          try {
+            const products = await dealerService.getProductsByWarehouse(
+              warehouse.id,
+            );
+            return {...warehouse, products};
+          } catch (error) {
+            return {...warehouse, products: []};
+          }
+        }),
+      );
+
+      setWarehouses(warehousesWithProducts);
+    } catch (error: any) {
+      setLocationError(error.message || 'Failed to load nearby dealers');
+      Alert.alert('Error', error.message || 'Failed to load nearby dealers');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadNearbyDealers();
+  };
+
+  const renderWarehouse = ({item}: {item: NearbyWarehouse}) => {
+    return (
+      <Card style={styles.card}>
+        <Card.Content>
+          <View style={styles.warehouseHeader}>
+            <View style={styles.warehouseInfo}>
+              <Text variant="titleLarge">{item.name}</Text>
+              <Text variant="bodyMedium" style={styles.dealerName}>
+                {item.dealerName}
+              </Text>
+            </View>
+            <Chip icon="location-on" mode="outlined">
+              {item.distance.toFixed(1)} km
+            </Chip>
+          </View>
+
+          {item.location.address && (
+            <View style={styles.addressRow}>
+              <Icon name="place" size={16} color="#666" />
+              <Text variant="bodySmall" style={styles.address}>
+                {item.location.address}
+              </Text>
+            </View>
+          )}
+
+          {item.phone && (
+            <View style={styles.phoneRow}>
+              <Icon name="phone" size={16} color="#666" />
+              <Text variant="bodySmall">{item.phone}</Text>
+            </View>
+          )}
+
+          {item.products && item.products.length > 0 && (
+            <View style={styles.productsSection}>
+              <Text variant="titleSmall" style={styles.productsTitle}>
+                Available Products ({item.products.length})
+              </Text>
+              {item.products.slice(0, 3).map(product => (
+                <View key={product.id} style={styles.productRow}>
+                  <Text variant="bodyMedium">{product.name}</Text>
+                  <Text variant="bodyMedium" style={styles.productPrice}>
+                    ${product.price}/{product.unit}
+                  </Text>
+                </View>
+              ))}
+              {item.products.length > 3 && (
+                <Text variant="bodySmall" style={styles.moreProducts}>
+                  +{item.products.length - 3} more products
+                </Text>
+              )}
+            </View>
+          )}
+
+          <Button
+            mode="contained"
+            icon="star"
+            onPress={() =>
+              navigation.navigate('Rating' as never, {userId: item.dealerId} as never)
+            }
+            style={styles.rateButton}>
+            Rate Dealer
+          </Button>
+        </Card.Content>
+      </Card>
+    );
+  };
+
+  if (loading && !refreshing) {
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#4CAF50" />
+        <Text variant="bodyMedium" style={styles.loadingText}>
+          Finding nearby dealers...
+        </Text>
+      </View>
+    );
+  }
+
+  if (locationError) {
+    return (
+      <View style={styles.centerContainer}>
+        <Icon name="error-outline" size={64} color="#FF9800" />
+        <Text variant="titleMedium" style={styles.errorText}>
+          {locationError}
+        </Text>
+        <Button
+          mode="contained"
+          onPress={loadNearbyDealers}
+          style={styles.retryButton}>
+          Retry
+        </Button>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={warehouses}
+        renderItem={renderWarehouse}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Icon name="store" size={64} color="#ccc" />
+            <Text variant="titleMedium" style={styles.emptyText}>
+              No dealers found nearby
+            </Text>
+            <Text variant="bodyMedium" style={styles.emptySubtext}>
+              Try expanding your search radius or check back later
+            </Text>
+          </View>
+        }
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  loadingText: {
+    marginTop: 15,
+    color: '#666',
+  },
+  errorText: {
+    marginTop: 15,
+    textAlign: 'center',
+    color: '#666',
+  },
+  retryButton: {
+    marginTop: 20,
+    backgroundColor: '#4CAF50',
+  },
+  listContent: {
+    padding: 15,
+  },
+  card: {
+    marginBottom: 15,
+    backgroundColor: 'white',
+    elevation: 2,
+  },
+  warehouseHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 10,
+  },
+  warehouseInfo: {
+    flex: 1,
+  },
+  dealerName: {
+    color: '#666',
+    marginTop: 5,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 10,
+  },
+  address: {
+    color: '#666',
+    flex: 1,
+  },
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 5,
+  },
+  productsSection: {
+    marginTop: 15,
+    paddingTop: 15,
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+  },
+  productsTitle: {
+    fontWeight: '600',
+    marginBottom: 10,
+  },
+  productRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 5,
+  },
+  productPrice: {
+    color: '#4CAF50',
+    fontWeight: '600',
+  },
+  moreProducts: {
+    color: '#999',
+    marginTop: 5,
+    fontStyle: 'italic',
+  },
+  rateButton: {
+    marginTop: 15,
+    backgroundColor: '#4CAF50',
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyText: {
+    marginTop: 20,
+    color: '#666',
+  },
+  emptySubtext: {
+    marginTop: 5,
+    color: '#999',
+    textAlign: 'center',
+  },
+});
+
+export default NearbyDealersScreen;
+

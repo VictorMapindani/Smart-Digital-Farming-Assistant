@@ -1,0 +1,110 @@
+export type UserType = 'farmer' | 'dealer';
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  userType: UserType;
+  phone?: string;
+  avatar?: string;
+  createdAt: Date;
+  rating?: number;
+  totalRatings?: number;
+}
+
+export interface Field {
+  id: string;
+  farmerId: string;
+  name: string;
+  location: {
+    latitude: number;
+    longitude: number;
+    address?: string;
+  };
+  variety: string;
+  plantingDate: Date;
+  area?: number; // in hectares
+  createdAt: Date;
+}
+
+export interface Warehouse {
+  id: string;
+  dealerId: string;
+  name: string;
+  location: {
+    latitude: number;
+    longitude: number;
+    address: string;
+  };
+  phone?: string;
+  createdAt: Date;
+}
+
+export interface Product {
+  id: string;
+  dealerId: string;
+  warehouseId: string;
+  name: string;
+  category: string;
+  price: number;
+  unit: string; // e.g., "kg", "bag", "liter"
+  description?: string;
+  image?: string;
+  inStock: boolean;
+  createdAt: Date;
+}
+
+export interface DiseaseScan {
+  id: string;
+  farmerId: string;
+  fieldId?: string;
+  imageUri: string;
+  diseaseName: string;
+  confidence: number;
+  advice: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+  };
+  createdAt: Date;
+}
+
+export interface Rating {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  rating: number; // 1-5
+  comment?: string;
+  createdAt: Date;
+}
+
+export interface CropAdvisory {
+  id: string;
+  fieldId: string;
+  stage: CropStage;
+  title: string;
+  message: string;
+  variety: string;
+  daysSincePlanting: number;
+  createdAt: Date;
+  read: boolean;
+}
+
+export type CropStage =
+  | 'planting'
+  | 'emergence'
+  | 'vegetative'
+  | 'flowering'
+  | 'tuber_formation'
+  | 'maturation'
+  | 'harvest';
+
+export interface CropStageInfo {
+  stage: CropStage;
+  name: string;
+  daysFromPlanting: {min: number; max: number};
+  advisories: {
+    [variety: string]: string[];
+  };
+}
+

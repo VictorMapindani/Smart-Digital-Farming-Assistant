@@ -1,0 +1,139 @@
+import React, {useEffect, useState} from 'react';
+import {View, StyleSheet, FlatList, Image} from 'react-native';
+import {Card, Text, Chip, FAB} from 'react-native-paper';
+import {useAuth} from '../../context/AuthContext';
+import {scanService} from '../../services/scanService';
+import {DiseaseScan} from '../../types';
+import {format} from 'date-fns';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+
+const ScanHistoryScreen = () => {
+  const {user} = useAuth();
+  const [scans, setScans] = useState<DiseaseScan[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadScans();
+  }, []);
+
+  const loadScans = async () => {
+    if (!user) return;
+
+    try {
+      const scansData = await scanService.getScansByFarmer(user.id);
+      setScans(scansData);
+    } catch (error) {
+      console.error('Failed to load scans:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderScan = ({item}: {item: DiseaseScan}) => {
+    const isHealthy = item.diseaseName === 'Healthy';
+
+    return (
+      <Card style={styles.card}>
+        <Card.Content>
+          <View style={styles.scanHeader}>
+            <Text variant="titleMedium">{item.diseaseName}</Text>
+            <Chip
+              icon={isHealthy ? 'check-circle' : 'warning'}
+              mode={isHealthy ? 'flat' : 'outlined'}
+              style={isHealthy ? styles.healthyChip : styles.diseaseChip}>
+              {item.confidence}%
+            </Chip>
+          </View>
+          {item.imageUri && (
+            <Image source={{uri: item.imageUri}} style={styles.scanImage} />
+          )}
+          <Text variant="bodySmall" style={styles.date}>
+            {format(item.createdAt, 'MMM dd, yyyy HH:mm')}
+          </Text>
+          <Text variant="bodyMedium" style={styles.advice}>
+            {item.advice}
+          </Text>
+        </Card.Content>
+      </Card>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={scans}
+        renderItem={renderScan}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Icon name="camera-alt" size={64} color="#ccc" />
+            <Text variant="titleMedium" style={styles.emptyText}>
+              No scans yet
+            </Text>
+            <Text variant="bodyMedium" style={styles.emptySubtext}>
+              Start detecting diseases to see your scan history
+            </Text>
+          </View>
+        }
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  listContent: {
+    padding: 15,
+  },
+  card: {
+    marginBottom: 15,
+    backgroundColor: 'white',
+    elevation: 2,
+  },
+  scanHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  healthyChip: {
+    backgroundColor: '#4CAF50',
+  },
+  diseaseChip: {
+    backgroundColor: '#FF9800',
+  },
+  scanImage: {
+    width: '100%',
+    height: 200,
+    resizeMode: 'contain',
+    marginVertical: 10,
+    borderRadius: 5,
+  },
+  date: {
+    color: '#666',
+    marginBottom: 10,
+  },
+  advice: {
+    lineHeight: 20,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyText: {
+    marginTop: 20,
+    color: '#666',
+  },
+  emptySubtext: {
+    marginTop: 5,
+    color: '#999',
+  },
+});
+
+export default ScanHistoryScreen;
+
