@@ -61,4 +61,4 @@ GoogleService-Info.plist
 
 # TypeScript
 *.tsbuildinfo
-
+env
