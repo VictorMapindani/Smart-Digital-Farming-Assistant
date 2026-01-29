@@ -1,15 +1,15 @@
-import React, {useState, useEffect} from 'react';
-import {View, StyleSheet, ScrollView, Alert} from 'react-native';
-import {TextInput, Button, Text, Rating} from 'react-native-paper';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {ratingService} from '../../services/ratingService';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { TextInput, Button, Text, Rating } from 'react-native-paper';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { ratingService } from '../../services/ratingService';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const RatingScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
@@ -49,7 +49,7 @@ const RatingScreen = () => {
         comment || undefined,
       );
       Alert.alert('Success', 'Rating submitted successfully', [
-        {text: 'OK', onPress: () => navigation.goBack()},
+        { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to submit rating');
@@ -158,10 +158,10 @@ const styles = StyleSheet.create({
   },
   starsContainer: {
     flexDirection: 'row',
-    gap: 10,
   },
   star: {
     padding: 5,
+    marginHorizontal: 5,
   },
   ratingText: {
     marginTop: 15,

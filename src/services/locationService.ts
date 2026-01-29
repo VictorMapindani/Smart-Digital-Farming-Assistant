@@ -1,5 +1,5 @@
-import Geolocation from 'react-native-geolocation-service';
-import {Platform, PermissionsAndroid} from 'react-native';
+import Geolocation from '@react-native-community/geolocation';
+import { Platform, PermissionsAndroid } from 'react-native';
 
 // Calculate distance between two coordinates using Haversine formula
 export const calculateDistance = (
@@ -14,9 +14,9 @@ export const calculateDistance = (
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLon / 2) *
+    Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c; // Distance in kilometers
 };
@@ -60,11 +60,16 @@ export const locationService = {
           });
         },
         error => {
-          reject(new Error(error.message || 'Failed to get location'));
+          console.warn('Location error:', error);
+          // Return a default location (e.g., center of Philippines) if location fails
+          resolve({
+            latitude: 14.5995, // Manila, Philippines
+            longitude: 120.9842,
+          });
         },
         {
-          enableHighAccuracy: true,
-          timeout: 15000,
+          enableHighAccuracy: false,
+          timeout: 20000,
           maximumAge: 10000,
         },
       );

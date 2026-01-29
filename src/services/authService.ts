@@ -1,5 +1,5 @@
-import {auth, firestore} from '../config/firebase';
-import {User, UserType} from '../types';
+import { auth, firestore } from '../config/firebase';
+import { User, UserType } from '../types';
 
 export const authService = {
   // Register new user
@@ -23,7 +23,7 @@ export const authService = {
         email,
         name,
         userType,
-        phone,
+        ...(phone && { phone }),
         createdAt: new Date(),
         rating: 0,
         totalRatings: 0,

@@ -1,22 +1,25 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, ScrollView} from 'react-native';
-import {Card, Text} from 'react-native-paper';
-import {useAuth} from '../../context/AuthContext';
-import {dealerService} from '../../services/dealerService';
-import {ratingService} from '../../services/ratingService';
-import {Warehouse, Product, Rating} from '../../types';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { Card, Text } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { dealerService } from '../../services/dealerService';
+import { ratingService } from '../../services/ratingService';
+import { Warehouse, Product, Rating } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const DealerDashboardScreen = () => {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadDashboardData();
+    }, [])
+  );
 
   const loadDashboardData = async () => {
     if (!user) return;
@@ -95,14 +98,14 @@ const DealerDashboardScreen = () => {
         </Card>
 
         {/* Rating */}
-        {user?.rating && (
+        {(user?.rating !== undefined && user?.rating !== null) && (
           <Card style={styles.card}>
             <Card.Content>
               <Text variant="titleLarge" style={styles.cardTitle}>
                 Your Rating
               </Text>
               <View style={styles.ratingRow}>
-                <Icon name="star" size={32} color="#FFC107" />
+                <Icon name="star" size={32} color="#FFC107" style={{ marginRight: 10 }} />
                 <Text variant="headlineMedium" style={styles.rating}>
                   {user.rating.toFixed(1)} / 5.0
                 </Text>
@@ -160,13 +163,13 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: 'row',
-    gap: 15,
     marginBottom: 15,
   },
   statCard: {
     flex: 1,
     backgroundColor: 'white',
     alignItems: 'center',
+    marginHorizontal: 7,
   },
   statNumber: {
     color: '#4CAF50',
@@ -183,12 +186,10 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   productStats: {
-    gap: 10,
   },
   statRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
   },
   statText: {
     flex: 1,
@@ -196,7 +197,6 @@ const styles = StyleSheet.create({
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     marginVertical: 10,
   },
   rating: {

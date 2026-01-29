@@ -1,22 +1,24 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList, RefreshControl} from 'react-native';
-import {Card, Text, FAB} from 'react-native-paper';
-import {useNavigation} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {dealerService} from '../../services/dealerService';
-import {Warehouse} from '../../types';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, FlatList, RefreshControl } from 'react-native';
+import { Card, Text, FAB } from 'react-native-paper';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { dealerService } from '../../services/dealerService';
+import { Warehouse } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const WarehousesScreen = () => {
   const navigation = useNavigation();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    loadWarehouses();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadWarehouses();
+    }, [])
+  );
 
   const loadWarehouses = async () => {
     if (!user) return;
@@ -37,7 +39,7 @@ const WarehousesScreen = () => {
     loadWarehouses();
   };
 
-  const renderWarehouse = ({item}: {item: Warehouse}) => {
+  const renderWarehouse = ({ item }: { item: Warehouse }) => {
     return (
       <Card style={styles.card}>
         <Card.Content>
@@ -46,7 +48,7 @@ const WarehousesScreen = () => {
           </View>
           {item.location.address && (
             <View style={styles.infoRow}>
-              <Icon name="location-on" size={16} color="#666" />
+              <Icon name="location-on" size={16} color="#666" style={{ marginRight: 8 }} />
               <Text variant="bodyMedium" style={styles.infoText} numberOfLines={2}>
                 {item.location.address}
               </Text>
@@ -54,7 +56,7 @@ const WarehousesScreen = () => {
           )}
           {item.phone && (
             <View style={styles.infoRow}>
-              <Icon name="phone" size={16} color="#666" />
+              <Icon name="phone" size={16} color="#666" style={{ marginRight: 8 }} />
               <Text variant="bodyMedium">{item.phone}</Text>
             </View>
           )}
@@ -113,7 +115,6 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
     marginTop: 8,
   },
   infoText: {

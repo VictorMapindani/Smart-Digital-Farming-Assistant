@@ -1,10 +1,10 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList, RefreshControl, Alert} from 'react-native';
-import {Card, Text, Button, Chip, ActivityIndicator} from 'react-native-paper';
-import {useNavigation} from '@react-navigation/native';
-import {dealerService} from '../../services/dealerService';
-import {locationService} from '../../services/locationService';
-import {Warehouse, Product} from '../../types';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, FlatList, RefreshControl, Alert } from 'react-native';
+import { Card, Text, Button, Chip, ActivityIndicator } from 'react-native-paper';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { dealerService } from '../../services/dealerService';
+import { locationService } from '../../services/locationService';
+import { Warehouse, Product } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 interface NearbyWarehouse extends Warehouse {
@@ -20,9 +20,11 @@ const NearbyDealersScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [locationError, setLocationError] = useState('');
 
-  useEffect(() => {
-    loadNearbyDealers();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadNearbyDealers();
+    }, [])
+  );
 
   const loadNearbyDealers = async () => {
     setLoading(true);
@@ -32,13 +34,11 @@ const NearbyDealersScreen = () => {
       // Request location permission
       const hasPermission = await locationService.requestPermissions();
       if (!hasPermission) {
-        setLocationError('Location permission is required');
-        setLoading(false);
-        setRefreshing(false);
-        return;
+        // Even without permission, try to get location (may use default)
+        console.warn('Location permission denied, using default location');
       }
 
-      // Get current location
+      // Get current location (will return default if fails)
       const location = await locationService.getCurrentLocation();
 
       // Find nearby dealers
@@ -55,9 +55,9 @@ const NearbyDealersScreen = () => {
             const products = await dealerService.getProductsByWarehouse(
               warehouse.id,
             );
-            return {...warehouse, products};
+            return { ...warehouse, products };
           } catch (error) {
-            return {...warehouse, products: []};
+            return { ...warehouse, products: [] };
           }
         }),
       );
@@ -77,7 +77,7 @@ const NearbyDealersScreen = () => {
     loadNearbyDealers();
   };
 
-  const renderWarehouse = ({item}: {item: NearbyWarehouse}) => {
+  const renderWarehouse = ({ item }: { item: NearbyWarehouse }) => {
     return (
       <Card style={styles.card}>
         <Card.Content>
@@ -95,7 +95,7 @@ const NearbyDealersScreen = () => {
 
           {item.location.address && (
             <View style={styles.addressRow}>
-              <Icon name="place" size={16} color="#666" />
+              <Icon name="place" size={16} color="#666" style={{ marginRight: 5 }} />
               <Text variant="bodySmall" style={styles.address}>
                 {item.location.address}
               </Text>
@@ -104,7 +104,7 @@ const NearbyDealersScreen = () => {
 
           {item.phone && (
             <View style={styles.phoneRow}>
-              <Icon name="phone" size={16} color="#666" />
+              <Icon name="phone" size={16} color="#666" style={{ marginRight: 5 }} />
               <Text variant="bodySmall">{item.phone}</Text>
             </View>
           )}
@@ -134,7 +134,7 @@ const NearbyDealersScreen = () => {
             mode="contained"
             icon="star"
             onPress={() =>
-              navigation.navigate('Rating' as never, {userId: item.dealerId} as never)
+              navigation.navigate('Rating' as never, { userId: item.dealerId } as never)
             }
             style={styles.rateButton}>
             Rate Dealer
@@ -246,7 +246,6 @@ const styles = StyleSheet.create({
   addressRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
     marginTop: 10,
   },
   address: {
@@ -256,7 +255,6 @@ const styles = StyleSheet.create({
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
     marginTop: 5,
   },
   productsSection: {

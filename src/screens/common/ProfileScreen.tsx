@@ -1,15 +1,15 @@
 import React from 'react';
-import {View, StyleSheet, ScrollView, Alert} from 'react-native';
-import {Card, Text, Button, Avatar} from 'react-native-paper';
-import {useAuth} from '../../context/AuthContext';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { Card, Text, Button, Avatar } from 'react-native-paper';
+import { useAuth } from '../../context/AuthContext';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const ProfileScreen = () => {
-  const {user, logout} = useAuth();
+  const { user, logout } = useAuth();
 
   const handleLogout = () => {
     Alert.alert('Logout', 'Are you sure you want to logout?', [
-      {text: 'Cancel', style: 'cancel'},
+      { text: 'Cancel', style: 'cancel' },
       {
         text: 'Logout',
         style: 'destructive',
@@ -46,22 +46,22 @@ const ProfileScreen = () => {
         <Card style={styles.card}>
           <Card.Content>
             <View style={styles.infoRow}>
-              <Icon name="email" size={20} color="#666" />
+              <Icon name="email" size={20} color="#666" style={styles.icon} />
               <Text variant="bodyLarge" style={styles.infoText}>
                 {user.email}
               </Text>
             </View>
             {user.phone && (
               <View style={styles.infoRow}>
-                <Icon name="phone" size={20} color="#666" />
+                <Icon name="phone" size={20} color="#666" style={styles.icon} />
                 <Text variant="bodyLarge" style={styles.infoText}>
                   {user.phone}
                 </Text>
               </View>
             )}
-            {user.rating && (
+            {(user.rating !== undefined && user.rating !== null) && (
               <View style={styles.infoRow}>
-                <Icon name="star" size={20} color="#FFC107" />
+                <Icon name="star" size={20} color="#FFC107" style={styles.icon} />
                 <Text variant="bodyLarge" style={styles.infoText}>
                   Rating: {user.rating.toFixed(1)} / 5.0 ({user.totalRatings || 0} ratings)
                 </Text>
@@ -115,8 +115,10 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 15,
     marginBottom: 15,
+  },
+  icon: {
+    marginRight: 15,
   },
   infoText: {
     flex: 1,

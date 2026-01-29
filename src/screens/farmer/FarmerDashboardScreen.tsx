@@ -1,13 +1,14 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, ScrollView} from 'react-native';
-import {Card, Text, ProgressBar} from 'react-native-paper';
-import {useAuth} from '../../context/AuthContext';
-import {scanService} from '../../services/scanService';
-import {fieldService} from '../../services/fieldService';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { Card, Text, ProgressBar } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { scanService } from '../../services/scanService';
+import { fieldService } from '../../services/fieldService';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const FarmerDashboardScreen = () => {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [stats, setStats] = useState({
     totalScans: 0,
     healthyCount: 0,
@@ -17,9 +18,11 @@ const FarmerDashboardScreen = () => {
   const [fieldCount, setFieldCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadDashboardData();
+    }, [])
+  );
 
   const loadDashboardData = async () => {
     if (!user) return;
@@ -121,14 +124,14 @@ const FarmerDashboardScreen = () => {
         )}
 
         {/* Rating */}
-        {user?.rating && (
+        {(user?.rating !== undefined && user?.rating !== null) && (
           <Card style={styles.card}>
             <Card.Content>
               <Text variant="titleLarge" style={styles.cardTitle}>
                 Your Rating
               </Text>
               <View style={styles.ratingRow}>
-                <Icon name="star" size={32} color="#FFC107" />
+                <Icon name="star" size={32} color="#FFC107" style={{ marginRight: 10 }} />
                 <Text variant="headlineMedium" style={styles.rating}>
                   {user.rating.toFixed(1)} / 5.0
                 </Text>
@@ -158,13 +161,13 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: 'row',
-    gap: 15,
     marginBottom: 15,
   },
   statCard: {
     flex: 1,
     backgroundColor: 'white',
     alignItems: 'center',
+    marginHorizontal: 7,
   },
   statNumber: {
     color: '#4CAF50',
@@ -181,7 +184,6 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   healthStats: {
-    gap: 10,
   },
   healthRow: {
     flexDirection: 'row',
@@ -213,7 +215,6 @@ const styles = StyleSheet.create({
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     marginVertical: 10,
   },
   rating: {

@@ -1,22 +1,25 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList} from 'react-native';
-import {Card, Text, Chip, Button} from 'react-native-paper';
-import {useAuth} from '../../context/AuthContext';
-import {fieldService} from '../../services/fieldService';
-import {advisoryService} from '../../services/advisoryService';
-import {CropAdvisory, Field} from '../../types';
-import {format} from 'date-fns';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, FlatList } from 'react-native';
+import { Card, Text, Chip, Button } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { fieldService } from '../../services/fieldService';
+import { advisoryService } from '../../services/advisoryService';
+import { CropAdvisory, Field } from '../../types';
+import { format } from 'date-fns';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const AdvisoriesScreen = () => {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [advisories, setAdvisories] = useState<CropAdvisory[]>([]);
   const [fields, setFields] = useState<Field[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadAdvisories();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadAdvisories();
+    }, [])
+  );
 
   const loadAdvisories = async () => {
     if (!user) return;
@@ -59,14 +62,14 @@ const AdvisoriesScreen = () => {
     try {
       await advisoryService.markAsRead(advisoryId);
       setAdvisories(prev =>
-        prev.map(a => (a.id === advisoryId ? {...a, read: true} : a)),
+        prev.map(a => (a.id === advisoryId ? { ...a, read: true } : a)),
       );
     } catch (error) {
       console.error('Failed to mark as read:', error);
     }
   };
 
-  const renderAdvisory = ({item}: {item: CropAdvisory}) => {
+  const renderAdvisory = ({ item }: { item: CropAdvisory }) => {
     const stageName = item.stage.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
 
     return (

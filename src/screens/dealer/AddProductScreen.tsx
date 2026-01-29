@@ -1,15 +1,15 @@
-import React, {useState, useEffect} from 'react';
-import {View, StyleSheet, ScrollView, Alert} from 'react-native';
-import {TextInput, Button, Text, SegmentedButtons} from 'react-native-paper';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {dealerService} from '../../services/dealerService';
-import {Product, Warehouse} from '../../types';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { TextInput, Button, Text, SegmentedButtons } from 'react-native-paper';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { dealerService } from '../../services/dealerService';
+import { Product, Warehouse } from '../../types';
 
 const AddProductScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
@@ -39,8 +39,13 @@ const AddProductScreen = () => {
   };
 
   const handleSave = async () => {
-    if (!name || !category || !price || !warehouseId) {
+    if (!name || !category || !price) {
       Alert.alert('Error', 'Please fill in all required fields');
+      return;
+    }
+
+    if (!warehouseId) {
+      Alert.alert('Error', 'Please create a warehouse first before adding products');
       return;
     }
 
@@ -61,7 +66,7 @@ const AddProductScreen = () => {
 
       await dealerService.createProduct(productData);
       Alert.alert('Success', 'Product added successfully', [
-        {text: 'OK', onPress: () => navigation.goBack()},
+        { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to add product');
@@ -97,7 +102,7 @@ const AddProductScreen = () => {
             onChangeText={setPrice}
             mode="outlined"
             keyboardType="decimal-pad"
-            style={[styles.input, styles.priceInput]}
+            style={[styles.input, styles.priceInput, { marginRight: 10 }]}
           />
           <TextInput
             label="Unit"
@@ -118,7 +123,7 @@ const AddProductScreen = () => {
           style={styles.input}
         />
 
-        {warehouses.length > 0 && (
+        {warehouses.length > 0 ? (
           <View style={styles.warehouseSection}>
             <Text variant="bodyLarge" style={styles.label}>
               Warehouse *
@@ -133,14 +138,29 @@ const AddProductScreen = () => {
               </Button>
             ))}
           </View>
+        ) : (
+          <View style={styles.noWarehouseSection}>
+            <Text variant="bodyLarge" style={styles.warningText}>
+              ⚠️ No warehouse found
+            </Text>
+            <Text variant="bodyMedium" style={styles.warningSubtext}>
+              You need to create a warehouse before adding products
+            </Text>
+            <Button
+              mode="contained"
+              onPress={() => navigation.navigate('AddWarehouse' as never)}
+              style={styles.addWarehouseButton}>
+              Add Warehouse
+            </Button>
+          </View>
         )}
 
         <SegmentedButtons
           value={inStock ? 'inStock' : 'outOfStock'}
           onValueChange={value => setInStock(value === 'inStock')}
           buttons={[
-            {value: 'inStock', label: 'In Stock'},
-            {value: 'outOfStock', label: 'Out of Stock'},
+            { value: 'inStock', label: 'In Stock' },
+            { value: 'outOfStock', label: 'Out of Stock' },
           ]}
           style={styles.segmentedButtons}
         />
@@ -172,7 +192,6 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    gap: 10,
   },
   priceInput: {
     flex: 2,
@@ -182,6 +201,26 @@ const styles = StyleSheet.create({
   },
   warehouseSection: {
     marginBottom: 15,
+  },
+  noWarehouseSection: {
+    marginBottom: 15,
+    padding: 20,
+    backgroundColor: '#FFF3E0',
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  warningText: {
+    color: '#F57C00',
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  warningSubtext: {
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+  addWarehouseButton: {
+    backgroundColor: '#FF9800',
   },
   label: {
     marginBottom: 10,

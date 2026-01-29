@@ -7,6 +7,7 @@ import com.android.build.OutputFile
 
 project.ext.react = [
     enableHermes: true,
+    bundleInDebug: true,
 ]
 
 apply from: "../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"
@@ -26,6 +27,15 @@ android {
         versionName "1.0"
     }
 
+    signingConfigs {
+        release {
+            storeFile file('agrisphere-release-key.keystore')
+            storePassword System.getenv("AGRISPHERE_RELEASE_STORE_PASSWORD") ?: ''
+            keyAlias 'agrisphere-key-alias'
+            keyPassword System.getenv("AGRISPHERE_RELEASE_KEY_PASSWORD") ?: ''
+        }
+    }
+
     kotlinOptions {
         jvmTarget = "1.8"
     }
@@ -33,8 +43,11 @@ android {
     buildTypes {
         debug {
             // use default debug keystore
+            debuggable true
+            signingConfig signingConfigs.debug
         }
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

@@ -1,22 +1,24 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, ScrollView, RefreshControl} from 'react-native';
-import {Card, Text, Button, FAB} from 'react-native-paper';
-import {useNavigation} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {dealerService} from '../../services/dealerService';
-import {Warehouse} from '../../types';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { Card, Text, Button, FAB } from 'react-native-paper';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { dealerService } from '../../services/dealerService';
+import { Warehouse } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const DealerHomeScreen = () => {
   const navigation = useNavigation();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [])
+  );
 
   const loadData = async () => {
     if (!user) return;
@@ -132,12 +134,12 @@ const styles = StyleSheet.create({
   statsContainer: {
     flexDirection: 'row',
     padding: 15,
-    gap: 10,
   },
   statCard: {
     flex: 1,
     backgroundColor: 'white',
     alignItems: 'center',
+    marginHorizontal: 5,
   },
   statNumber: {
     color: '#4CAF50',
@@ -152,7 +154,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   actionsGrid: {
-    gap: 10,
   },
   actionButton: {
     marginBottom: 5,

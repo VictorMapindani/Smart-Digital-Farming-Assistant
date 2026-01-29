@@ -1,6 +1,6 @@
-import {firestore} from '../config/firebase';
-import {Warehouse, Product} from '../types';
-import {locationService} from './locationService';
+import { firestore } from '../config/firebase';
+import { Warehouse, Product } from '../types';
+import { locationService } from './locationService';
 
 export const dealerService = {
   // Create warehouse
@@ -28,14 +28,16 @@ export const dealerService = {
       const snapshot = await firestore()
         .collection('warehouses')
         .where('dealerId', '==', dealerId)
-        .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map(doc => ({
+      const warehouses = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as Warehouse[];
+
+      // Sort by createdAt in memory to avoid composite index
+      return warehouses.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
       throw new Error(error.message || 'Failed to fetch warehouses');
     }
@@ -46,11 +48,11 @@ export const dealerService = {
     userLat: number,
     userLon: number,
     radiusKm: number = 50,
-  ): Promise<Array<Warehouse & {distance: number; dealerName: string}>> => {
+  ): Promise<Array<Warehouse & { distance: number; dealerName: string }>> => {
     try {
       // Get all warehouses
       const snapshot = await firestore().collection('warehouses').get();
-      
+
       const warehouses = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
@@ -117,14 +119,16 @@ export const dealerService = {
         .collection('products')
         .where('warehouseId', '==', warehouseId)
         .where('inStock', '==', true)
-        .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map(doc => ({
+      const products = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as Product[];
+
+      // Sort by createdAt in memory to avoid composite index
+      return products.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
       throw new Error(error.message || 'Failed to fetch products');
     }
@@ -136,14 +140,16 @@ export const dealerService = {
       const snapshot = await firestore()
         .collection('products')
         .where('dealerId', '==', dealerId)
-        .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map(doc => ({
+      const products = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as Product[];
+
+      // Sort by createdAt in memory to avoid composite index
+      return products.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
       throw new Error(error.message || 'Failed to fetch products');
     }

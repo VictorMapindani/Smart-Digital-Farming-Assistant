@@ -1,24 +1,26 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList, RefreshControl} from 'react-native';
-import {Card, Text, Button, FAB, Chip} from 'react-native-paper';
-import {useNavigation} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {fieldService} from '../../services/fieldService';
-import {advisoryService} from '../../services/advisoryService';
-import {Field, CropStage} from '../../types';
-import {format} from 'date-fns';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, FlatList, RefreshControl } from 'react-native';
+import { Card, Text, Button, FAB, Chip } from 'react-native-paper';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { fieldService } from '../../services/fieldService';
+import { advisoryService } from '../../services/advisoryService';
+import { Field, CropStage } from '../../types';
+import { format } from 'date-fns';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const FieldsScreen = () => {
   const navigation = useNavigation();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [fields, setFields] = useState<Field[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    loadFields();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadFields();
+    }, [])
+  );
 
   const loadFields = async () => {
     if (!user) return;
@@ -43,7 +45,7 @@ const FieldsScreen = () => {
     return advisoryService.getCurrentStage(field);
   };
 
-  const renderField = ({item}: {item: Field}) => {
+  const renderField = ({ item }: { item: Field }) => {
     const stage = getCurrentStage(item);
     const stageName = stage.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
 
@@ -62,21 +64,21 @@ const FieldsScreen = () => {
           </View>
           <View style={styles.fieldInfo}>
             <View style={styles.infoRow}>
-              <Icon name="calendar-today" size={16} color="#666" />
+              <Icon name="calendar-today" size={16} color="#666" style={{ marginRight: 8 }} />
               <Text variant="bodyMedium" style={styles.infoText}>
                 Planted: {format(item.plantingDate, 'MMM dd, yyyy')}
               </Text>
             </View>
             {item.location.address && (
               <View style={styles.infoRow}>
-                <Icon name="location-on" size={16} color="#666" />
+                <Icon name="location-on" size={16} color="#666" style={{ marginRight: 8 }} />
                 <Text variant="bodyMedium" style={styles.infoText} numberOfLines={1}>
                   {item.location.address}
                 </Text>
               </View>
             )}
             <View style={styles.infoRow}>
-              <Icon name="timeline" size={16} color="#4CAF50" />
+              <Icon name="timeline" size={16} color="#4CAF50" style={{ marginRight: 8 }} />
               <Text variant="bodyMedium" style={[styles.infoText, styles.stageText]}>
                 Current Stage: {stageName}
               </Text>
@@ -138,12 +140,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   fieldInfo: {
-    gap: 8,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    marginBottom: 8,
   },
   infoText: {
     color: '#666',

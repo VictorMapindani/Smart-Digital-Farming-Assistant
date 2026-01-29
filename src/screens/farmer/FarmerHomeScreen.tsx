@@ -1,17 +1,17 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, ScrollView, RefreshControl} from 'react-native';
-import {Card, Text, Button, FAB, Chip} from 'react-native-paper';
-import {useNavigation} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {fieldService} from '../../services/fieldService';
-import {advisoryService} from '../../services/advisoryService';
-import {scanService} from '../../services/scanService';
-import {Field, CropAdvisory} from '../../types';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { Card, Text, Button, FAB, Chip } from 'react-native-paper';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { fieldService } from '../../services/fieldService';
+import { advisoryService } from '../../services/advisoryService';
+import { scanService } from '../../services/scanService';
+import { Field, CropAdvisory } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const FarmerHomeScreen = () => {
   const navigation = useNavigation();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [fields, setFields] = useState<Field[]>([]);
   const [advisories, setAdvisories] = useState<CropAdvisory[]>([]);
   const [stats, setStats] = useState({
@@ -22,9 +22,11 @@ const FarmerHomeScreen = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [])
+  );
 
   const loadData = async () => {
     if (!user) return;
@@ -198,11 +200,11 @@ const styles = StyleSheet.create({
   statsContainer: {
     flexDirection: 'row',
     padding: 15,
-    gap: 10,
   },
   statCard: {
     flex: 1,
     backgroundColor: 'white',
+    marginHorizontal: 5,
   },
   statNumber: {
     color: '#4CAF50',
@@ -232,7 +234,6 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   actionsGrid: {
-    gap: 10,
   },
   actionButton: {
     marginBottom: 5,

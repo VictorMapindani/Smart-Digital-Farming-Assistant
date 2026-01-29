@@ -1,5 +1,5 @@
-import {firestore} from '../config/firebase';
-import {Field} from '../types';
+import { firestore } from '../config/firebase';
+import { Field } from '../types';
 
 export const fieldService = {
   // Create a new field
@@ -25,15 +25,17 @@ export const fieldService = {
       const snapshot = await firestore()
         .collection('fields')
         .where('farmerId', '==', farmerId)
-        .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map(doc => ({
+      const fields = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         plantingDate: doc.data().plantingDate?.toDate() || new Date(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as Field[];
+
+      // Sort by createdAt in memory to avoid composite index
+      return fields.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
       throw new Error(error.message || 'Failed to fetch fields');
     }

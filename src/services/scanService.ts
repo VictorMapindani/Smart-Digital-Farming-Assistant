@@ -1,5 +1,5 @@
-import {firestore, storage} from '../config/firebase';
-import {DiseaseScan} from '../types';
+import { firestore, storage } from '../config/firebase';
+import { DiseaseScan } from '../types';
 
 export const scanService = {
   // Save disease scan
@@ -34,14 +34,16 @@ export const scanService = {
       const snapshot = await firestore()
         .collection('scans')
         .where('farmerId', '==', farmerId)
-        .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map(doc => ({
+      const scans = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as DiseaseScan[];
+
+      // Sort by createdAt in memory to avoid composite index
+      return scans.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
       throw new Error(error.message || 'Failed to fetch scans');
     }
@@ -61,7 +63,7 @@ export const scanService = {
       const diseaseCount = totalScans - healthyCount;
 
       // Find most common disease
-      const diseaseCounts: {[key: string]: number} = {};
+      const diseaseCounts: { [key: string]: number } = {};
       scans.forEach(scan => {
         if (scan.diseaseName !== 'Healthy') {
           diseaseCounts[scan.diseaseName] = (diseaseCounts[scan.diseaseName] || 0) + 1;

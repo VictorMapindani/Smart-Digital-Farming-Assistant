@@ -1,22 +1,24 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList, RefreshControl} from 'react-native';
-import {Card, Text, FAB, Chip, Button} from 'react-native-paper';
-import {useNavigation} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {dealerService} from '../../services/dealerService';
-import {Product} from '../../types';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, FlatList, RefreshControl } from 'react-native';
+import { Card, Text, FAB, Chip, Button } from 'react-native-paper';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { dealerService } from '../../services/dealerService';
+import { Product } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const ProductsScreen = () => {
   const navigation = useNavigation();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    loadProducts();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadProducts();
+    }, [])
+  );
 
   const loadProducts = async () => {
     if (!user) return;
@@ -37,7 +39,7 @@ const ProductsScreen = () => {
     loadProducts();
   };
 
-  const renderProduct = ({item}: {item: Product}) => {
+  const renderProduct = ({ item }: { item: Product }) => {
     return (
       <Card style={styles.card}>
         <Card.Content>

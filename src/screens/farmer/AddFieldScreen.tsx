@@ -1,15 +1,15 @@
-import React, {useState} from 'react';
-import {View, StyleSheet, ScrollView, Alert} from 'react-native';
-import {TextInput, Button, Text} from 'react-native-paper';
-import {useNavigation} from '@react-navigation/native';
-import {useAuth} from '../../context/AuthContext';
-import {fieldService} from '../../services/fieldService';
-import {locationService} from '../../services/locationService';
-import {Field} from '../../types';
+import React, { useState } from 'react';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { TextInput, Button, Text } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { fieldService } from '../../services/fieldService';
+import { locationService } from '../../services/locationService';
+import { Field } from '../../types';
 
 const AddFieldScreen = () => {
   const navigation = useNavigation();
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [name, setName] = useState('');
   const [variety, setVariety] = useState('');
   const [plantingDate, setPlantingDate] = useState('');
@@ -23,13 +23,14 @@ const AddFieldScreen = () => {
     try {
       const hasPermission = await locationService.requestPermissions();
       if (!hasPermission) {
-        Alert.alert('Permission Denied', 'Location permission is required');
-        return;
+        console.warn('Location permission denied');
       }
 
       const location = await locationService.getCurrentLocation();
-      // You can reverse geocode here to get address
-      Alert.alert('Location', `Lat: ${location.latitude}, Lon: ${location.longitude}`);
+      // Auto-fill address with coordinates
+      const addressText = `Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)}`;
+      setAddress(addressText);
+      Alert.alert('Location Retrieved', `Location coordinates auto-filled in address field`);
     } catch (error: any) {
       Alert.alert('Error', error.message);
     } finally {
@@ -47,11 +48,10 @@ const AddFieldScreen = () => {
 
     setLoading(true);
     try {
-      // Get location
+      // Get location (will use default if permission denied)
       const hasPermission = await locationService.requestPermissions();
       if (!hasPermission) {
-        Alert.alert('Error', 'Location permission is required');
-        return;
+        console.warn('Location permission denied, using default location');
       }
 
       const location = await locationService.getCurrentLocation();
@@ -71,7 +71,7 @@ const AddFieldScreen = () => {
 
       await fieldService.createField(fieldData);
       Alert.alert('Success', 'Field added successfully', [
-        {text: 'OK', onPress: () => navigation.goBack()},
+        { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to add field');

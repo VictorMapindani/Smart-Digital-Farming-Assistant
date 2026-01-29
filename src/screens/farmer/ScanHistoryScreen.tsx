@@ -1,20 +1,23 @@
-import React, {useEffect, useState} from 'react';
-import {View, StyleSheet, FlatList, Image} from 'react-native';
-import {Card, Text, Chip, FAB} from 'react-native-paper';
-import {useAuth} from '../../context/AuthContext';
-import {scanService} from '../../services/scanService';
-import {DiseaseScan} from '../../types';
-import {format} from 'date-fns';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, FlatList, Image } from 'react-native';
+import { Card, Text, Chip, FAB } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../context/AuthContext';
+import { scanService } from '../../services/scanService';
+import { DiseaseScan } from '../../types';
+import { format } from 'date-fns';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const ScanHistoryScreen = () => {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const [scans, setScans] = useState<DiseaseScan[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadScans();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadScans();
+    }, [])
+  );
 
   const loadScans = async () => {
     if (!user) return;
@@ -29,7 +32,7 @@ const ScanHistoryScreen = () => {
     }
   };
 
-  const renderScan = ({item}: {item: DiseaseScan}) => {
+  const renderScan = ({ item }: { item: DiseaseScan }) => {
     const isHealthy = item.diseaseName === 'Healthy';
 
     return (
@@ -45,7 +48,7 @@ const ScanHistoryScreen = () => {
             </Chip>
           </View>
           {item.imageUri && (
-            <Image source={{uri: item.imageUri}} style={styles.scanImage} />
+            <Image source={{ uri: item.imageUri }} style={styles.scanImage} />
           )}
           <Text variant="bodySmall" style={styles.date}>
             {format(item.createdAt, 'MMM dd, yyyy HH:mm')}
