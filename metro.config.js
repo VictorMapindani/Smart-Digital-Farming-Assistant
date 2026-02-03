@@ -9,10 +9,10 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 const config = {
     resolver: {
         sourceExts: ['jsx', 'js', 'json', 'ts', 'tsx'],
+        assetExts: ['tflite', 'png', 'jpg', 'jpeg', 'gif', 'webp'],
     },
     server: {
         port: 8081,
-        host: '0.0.0.0',
     },
 };
 
