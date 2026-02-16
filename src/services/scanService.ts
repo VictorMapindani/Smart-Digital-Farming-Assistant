@@ -7,9 +7,10 @@ export const scanService = {
     try {
       // Upload image to Firebase Storage
       const imageRef = storage().ref(`scans/${Date.now()}_${scan.farmerId}.jpg`);
-      const response = await fetch(scan.imageUri);
-      const blob = await response.blob();
-      await imageRef.put(blob);
+      const localPath = scan.imageUri.startsWith('file://')
+        ? scan.imageUri.substring(7)
+        : scan.imageUri;
+      await imageRef.putFile(localPath);
       const imageUrl = await imageRef.getDownloadURL();
 
       // Save scan data to Firestore

@@ -1,6 +1,7 @@
 import { loadTensorflowModel } from 'react-native-fast-tflite';
 import type { TensorflowModel } from 'react-native-fast-tflite';
 import RNFS from 'react-native-fs';
+import { decode as atob } from 'base-64';
 
 // Disease categories based on the model
 export const DISEASE_CATEGORIES = [
@@ -75,10 +76,10 @@ export const diseaseDetectionService = {
             const imageBase64 = await RNFS.readFile(filePath, 'base64');
 
             // Convert base64 to Uint8Array
-            const binaryString = Buffer.from(imageBase64, 'base64').toString('binary');
+            const binaryString = atob(imageBase64);
             const uint8Array = new Uint8Array(binaryString.length);
             for (let i = 0; i < binaryString.length; i++) {
-                uint8Array[i] = binaryString.charCodeAt(i);
+                uint8Array[i] = binaryString.charCodeAt(i) & 0xff;
             }
 
             // Run inference on the image data
