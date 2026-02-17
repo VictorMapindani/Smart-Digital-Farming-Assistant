@@ -84,20 +84,6 @@ cd ios && pod install && cd ..
    - Download `GoogleService-Info.plist`
    - Place it in `ios/GoogleService-Info.plist`
 
-5. **Update Firebase Configuration**
-   - Open `src/config/firebase.ts`
-   - Replace the placeholder values with your Firebase project credentials:
-     ```typescript
-     const firebaseConfig = {
-       apiKey: 'YOUR_API_KEY',
-       authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-       projectId: 'YOUR_PROJECT_ID',
-       storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-       messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-       appId: 'YOUR_APP_ID',
-     };
-     ```
-   - You can find these values in Firebase Console > Project Settings > General
 
 ### 3. Android Setup
 
@@ -117,29 +103,6 @@ cd ios && pod install && cd ..
    cd ..
    ```
 
-2. **Update Info.plist**
-   - Add location and camera permissions descriptions:
-     ```xml
-     <key>NSLocationWhenInUseUsageDescription</key>
-     <string>AgriSphere needs your location to find nearby dealers</string>
-     <key>NSCameraUsageDescription</key>
-     <string>AgriSphere needs camera access to capture leaf images for disease detection</string>
-     <key>NSPhotoLibraryUsageDescription</key>
-     <string>AgriSphere needs photo library access to select images for disease detection</string>
-     ```
-
-### 5. TensorFlow Lite Model Setup
-
-The app includes a placeholder for TensorFlow Lite model integration. To use the actual model:
-
-1. **Convert TFLite to TensorFlow.js Format**
-   - Your model file `agrisphere_model.tflite` needs to be converted
-   - Use TensorFlow.js converter: `tensorflowjs_converter --input_format=tf_lite --output_format=tfjs_graph_model agrisphere_model.tflite model_output/`
-   - Place the converted files in `assets/models/`
-
-2. **Update Disease Detection Service**
-   - Modify `src/services/diseaseDetectionService.ts` to load the converted model
-   - Update image preprocessing to match your model's input requirements
 
 ### 6. Run the Application
 
@@ -240,33 +203,6 @@ AgriSphere/
 - State management uses React Context API
 - Offline support: Firestore automatically handles offline persistence
 - The disease detection currently uses mock predictions - integrate your actual TensorFlow Lite model
-
-## Next Steps
-
-1. **Complete TensorFlow Lite Integration**
-   - Convert your model to TensorFlow.js format
-   - Implement proper image preprocessing
-   - Test with real images
-
-2. **Add Push Notifications**
-   - Configure Firebase Cloud Messaging
-   - Implement notification handlers
-   - Add notification scheduling for crop advisories
-
-3. **Enhance Offline Support**
-   - Implement local caching for critical data
-   - Add sync indicators
-   - Handle offline image capture
-
-4. **Testing**
-   - Add unit tests for services
-   - Add integration tests for critical flows
-   - Test on physical devices
-
-5. **Production Build**
-   - Generate signing keys for Android
-   - Configure app icons and splash screens
-   - Set up CI/CD pipeline
 
 ## Support
 
