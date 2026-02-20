@@ -83,7 +83,7 @@ const AdvisoriesScreen = () => {
               </Text>
             </View>
             {!item.read && (
-              <Chip icon="fiber-new" mode="flat" style={styles.newChip}>
+              <Chip icon="new-box" mode="flat" style={styles.newChip}>
                 New
               </Chip>
             )}
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fieldName: {
-    color: '#666',
+    color: '#000',
     marginTop: 5,
   },
   newChip: {
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   date: {
-    color: '#666',
+    color: '#000',
     marginBottom: 15,
   },
   message: {
@@ -193,11 +193,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 20,
-    color: '#666',
+    color: '#000',
   },
   emptySubtext: {
     marginTop: 5,
-    color: '#999',
+    color: '#000',
     textAlign: 'center',
   },
 });

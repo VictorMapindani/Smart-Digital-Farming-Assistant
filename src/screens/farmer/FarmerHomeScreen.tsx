@@ -150,10 +150,17 @@ const FarmerHomeScreen = () => {
           <View style={styles.actionsGrid}>
             <Button
               mode="contained"
-              icon="camera-alt"
+              icon="camera"
               onPress={() => navigation.navigate('Detect' as never)}
               style={styles.actionButton}>
               Detect Disease
+            </Button>
+            <Button
+              mode="outlined"
+              icon="history"
+              onPress={() => navigation.navigate('ScanHistory' as never)}
+              style={styles.actionButton}>
+              View Scan History
             </Button>
             <Button
               mode="outlined"

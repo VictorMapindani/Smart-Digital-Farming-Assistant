@@ -43,6 +43,7 @@ const ScanHistoryScreen = () => {
             <Chip
               icon={isHealthy ? 'check-circle' : 'warning'}
               mode={isHealthy ? 'flat' : 'outlined'}
+              textStyle={styles.chipText}
               style={isHealthy ? styles.healthyChip : styles.diseaseChip}>
               {item.confidence}%
             </Chip>
@@ -102,12 +103,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
+    color: '#000',
   },
   healthyChip: {
     backgroundColor: '#4CAF50',
   },
   diseaseChip: {
     backgroundColor: '#FF9800',
+  },
+  chipText: {
+    color: '#000',
   },
   scanImage: {
     width: '100%',
@@ -117,11 +122,12 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   date: {
-    color: '#666',
+    color: '#000',
     marginBottom: 10,
   },
   advice: {
     lineHeight: 20,
+    color: '#000',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -130,11 +136,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 20,
-    color: '#666',
+    color: '#000',
   },
   emptySubtext: {
     marginTop: 5,
-    color: '#999',
+    color: '#000',
   },
 });
 

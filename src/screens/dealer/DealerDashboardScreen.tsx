@@ -59,7 +59,7 @@ const DealerDashboardScreen = () => {
               <Text variant="headlineMedium" style={styles.statNumber}>
                 {warehouses.length}
               </Text>
-              <Text variant="bodyMedium">Warehouses</Text>
+              <Text variant="bodyMedium" style={styles.bodyText}>Warehouses</Text>
             </Card.Content>
           </Card>
 
@@ -69,7 +69,7 @@ const DealerDashboardScreen = () => {
               <Text variant="headlineMedium" style={styles.statNumber}>
                 {products.length}
               </Text>
-              <Text variant="bodyMedium">Products</Text>
+              <Text variant="bodyMedium" style={styles.bodyText}>Products</Text>
             </Card.Content>
           </Card>
         </View>
@@ -127,7 +127,7 @@ const DealerDashboardScreen = () => {
               {ratings.slice(0, 3).map(rating => (
                 <View key={rating.id} style={styles.ratingItem}>
                   <View style={styles.ratingHeader}>
-                    <Text variant="bodyLarge">
+                    <Text variant="bodyLarge" style={styles.bodyText}>
                       {'⭐'.repeat(rating.rating)}
                     </Text>
                     <Text variant="bodySmall" style={styles.ratingDate}>
@@ -160,6 +160,7 @@ const styles = StyleSheet.create({
   title: {
     fontWeight: 'bold',
     marginBottom: 20,
+    color: '#000',
   },
   statsGrid: {
     flexDirection: 'row',
@@ -184,6 +185,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontWeight: 'bold',
     marginBottom: 15,
+    color: '#000',
   },
   productStats: {
   },
@@ -193,6 +195,10 @@ const styles = StyleSheet.create({
   },
   statText: {
     flex: 1,
+    color: '#000',
+  },
+  bodyText: {
+    color: '#000',
   },
   ratingRow: {
     flexDirection: 'row',
@@ -201,9 +207,10 @@ const styles = StyleSheet.create({
   },
   rating: {
     fontWeight: 'bold',
+    color: '#000',
   },
   ratingNote: {
-    color: '#666',
+    color: '#000',
     marginTop: 5,
   },
   ratingItem: {
@@ -219,10 +226,10 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   ratingDate: {
-    color: '#666',
+    color: '#000',
   },
   ratingComment: {
-    color: '#666',
+    color: '#000',
     marginTop: 5,
     lineHeight: 18,
   },

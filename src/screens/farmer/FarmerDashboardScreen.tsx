@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   diseaseNote: {
-    color: '#666',
+    color: '#000',
     lineHeight: 20,
   },
   ratingRow: {
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   ratingNote: {
-    color: '#666',
+    color: '#000',
     marginTop: 5,
   },
 });

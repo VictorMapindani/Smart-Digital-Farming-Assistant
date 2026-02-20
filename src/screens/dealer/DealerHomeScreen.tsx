@@ -62,7 +62,7 @@ const DealerHomeScreen = () => {
               <Text variant="titleLarge" style={styles.statNumber}>
                 {warehouses.length}
               </Text>
-              <Text variant="bodySmall">Warehouses</Text>
+              <Text variant="bodySmall" style={styles.statLabel}>Warehouses</Text>
             </Card.Content>
           </Card>
           <Card style={styles.statCard}>
@@ -71,7 +71,7 @@ const DealerHomeScreen = () => {
               <Text variant="titleLarge" style={styles.statNumber}>
                 {user?.rating?.toFixed(1) || '0.0'}
               </Text>
-              <Text variant="bodySmall">Rating</Text>
+              <Text variant="bodySmall" style={styles.statLabel}>Rating</Text>
             </Card.Content>
           </Card>
         </View>
@@ -91,8 +91,9 @@ const DealerHomeScreen = () => {
             </Button>
             <Button
               mode="outlined"
-              icon="inventory"
+              icon="package-variant"
               onPress={() => navigation.navigate('Products' as never)}
+              textColor="#000"
               style={styles.actionButton}>
               Manage Products
             </Button>
@@ -100,6 +101,7 @@ const DealerHomeScreen = () => {
               mode="outlined"
               icon="dashboard"
               onPress={() => navigation.navigate('Dashboard' as never)}
+              textColor="#000"
               style={styles.actionButton}>
               View Dashboard
             </Button>
@@ -146,12 +148,16 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 10,
   },
+  statLabel: {
+    color: '#000',
+  },
   section: {
     padding: 15,
   },
   sectionTitle: {
     marginBottom: 15,
     fontWeight: 'bold',
+    color: '#000',
   },
   actionsGrid: {
   },

@@ -83,6 +83,7 @@ const AddWarehouseScreen = () => {
           value={name}
           onChangeText={setName}
           mode="outlined"
+          textColor="#000"
           style={styles.input}
         />
 
@@ -93,6 +94,7 @@ const AddWarehouseScreen = () => {
           mode="outlined"
           multiline
           numberOfLines={3}
+          textColor="#000"
           style={styles.input}
         />
 
@@ -102,14 +104,16 @@ const AddWarehouseScreen = () => {
           onChangeText={setPhone}
           mode="outlined"
           keyboardType="phone-pad"
+          textColor="#000"
           style={styles.input}
         />
 
         <Button
           mode="outlined"
-          icon="location-on"
+          icon="map-marker"
           onPress={handleGetLocation}
           loading={gettingLocation}
+          textColor="#000"
           style={styles.locationButton}>
           Get Current Location
         </Button>

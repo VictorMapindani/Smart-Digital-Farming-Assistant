@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   ratingText: {
     marginTop: 15,
-    color: '#666',
+    color: '#000',
   },
   input: {
     marginBottom: 20,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   message: {
     marginTop: 20,
     textAlign: 'center',
-    color: '#666',
+    color: '#000',
   },
 });
 

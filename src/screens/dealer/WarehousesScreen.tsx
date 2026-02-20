@@ -44,7 +44,7 @@ const WarehousesScreen = () => {
       <Card style={styles.card}>
         <Card.Content>
           <View style={styles.warehouseHeader}>
-            <Text variant="titleLarge">{item.name}</Text>
+            <Text variant="titleLarge" style={styles.warehouseName}>{item.name}</Text>
           </View>
           {item.location.address && (
             <View style={styles.infoRow}>
@@ -57,7 +57,7 @@ const WarehousesScreen = () => {
           {item.phone && (
             <View style={styles.infoRow}>
               <Icon name="phone" size={16} color="#666" style={{ marginRight: 8 }} />
-              <Text variant="bodyMedium">{item.phone}</Text>
+              <Text variant="bodyMedium" style={styles.phoneText}>{item.phone}</Text>
             </View>
           )}
         </Card.Content>
@@ -112,14 +112,20 @@ const styles = StyleSheet.create({
   warehouseHeader: {
     marginBottom: 10,
   },
+  warehouseName: {
+    color: '#000',
+  },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 8,
   },
   infoText: {
-    color: '#666',
+    color: '#000',
     flex: 1,
+  },
+  phoneText: {
+    color: '#000',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -128,11 +134,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 20,
-    color: '#666',
+    color: '#000',
   },
   emptySubtext: {
     marginTop: 5,
-    color: '#999',
+    color: '#000',
   },
   fab: {
     position: 'absolute',

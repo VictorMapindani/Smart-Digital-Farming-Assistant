@@ -83,6 +83,7 @@ const AddProductScreen = () => {
           value={name}
           onChangeText={setName}
           mode="outlined"
+          textColor="#000"
           style={styles.input}
         />
 
@@ -92,6 +93,7 @@ const AddProductScreen = () => {
           onChangeText={setCategory}
           mode="outlined"
           placeholder="e.g., Fertilizer, Pesticide, Seeds"
+          textColor="#000"
           style={styles.input}
         />
 
@@ -102,6 +104,7 @@ const AddProductScreen = () => {
             onChangeText={setPrice}
             mode="outlined"
             keyboardType="decimal-pad"
+            textColor="#000"
             style={[styles.input, styles.priceInput, { marginRight: 10 }]}
           />
           <TextInput
@@ -109,6 +112,7 @@ const AddProductScreen = () => {
             value={unit}
             onChangeText={setUnit}
             mode="outlined"
+            textColor="#000"
             style={[styles.input, styles.unitInput]}
           />
         </View>
@@ -120,6 +124,7 @@ const AddProductScreen = () => {
           mode="outlined"
           multiline
           numberOfLines={3}
+          textColor="#000"
           style={styles.input}
         />
 
@@ -133,6 +138,7 @@ const AddProductScreen = () => {
                 key={warehouse.id}
                 mode={warehouseId === warehouse.id ? 'contained' : 'outlined'}
                 onPress={() => setWarehouseId(warehouse.id)}
+                textColor={warehouseId === warehouse.id ? '#fff' : '#000'}
                 style={styles.warehouseButton}>
                 {warehouse.name}
               </Button>
@@ -210,12 +216,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   warningText: {
-    color: '#F57C00',
+    color: '#000',
     fontWeight: 'bold',
     marginBottom: 5,
   },
   warningSubtext: {
-    color: '#666',
+    color: '#000',
     textAlign: 'center',
     marginBottom: 15,
   },
@@ -225,6 +231,7 @@ const styles = StyleSheet.create({
   label: {
     marginBottom: 10,
     fontWeight: '600',
+    color: '#000',
   },
   warehouseButton: {
     marginBottom: 10,

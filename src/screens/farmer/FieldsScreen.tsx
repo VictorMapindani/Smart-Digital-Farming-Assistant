@@ -58,7 +58,7 @@ const FieldsScreen = () => {
         <Card.Content>
           <View style={styles.fieldHeader}>
             <Text variant="titleLarge">{item.name}</Text>
-            <Chip icon="agriculture" mode="outlined" compact>
+            <Chip icon="sprout" mode="outlined" compact>
               {item.variety}
             </Chip>
           </View>
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   infoText: {
-    color: '#666',
+    color: '#000',
   },
   stageText: {
     color: '#4CAF50',
@@ -160,11 +160,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 20,
-    color: '#666',
+    color: '#000',
   },
   emptySubtext: {
     marginTop: 5,
-    color: '#999',
+    color: '#000',
   },
   fab: {
     position: 'absolute',

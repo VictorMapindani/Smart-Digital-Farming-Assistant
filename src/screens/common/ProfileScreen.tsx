@@ -102,9 +102,10 @@ const styles = StyleSheet.create({
   name: {
     fontWeight: 'bold',
     marginBottom: 5,
+    color: '#000',
   },
   userType: {
-    color: '#666',
+    color: '#000',
     textTransform: 'capitalize',
   },
   card: {
@@ -122,6 +123,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
+    color: '#000',
   },
   logoutButton: {
     marginTop: 20,

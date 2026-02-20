@@ -1,28 +1,113 @@
 import { loadTensorflowModel } from 'react-native-fast-tflite';
 import type { TensorflowModel } from 'react-native-fast-tflite';
+import ImageResizer from 'react-native-image-resizer';
 import RNFS from 'react-native-fs';
 import { decode as atob } from 'base-64';
+import jpeg from 'jpeg-js';
+import { openAIRecommendationService } from './openAIRecommendationService';
 
 // Disease categories based on the model
 export const DISEASE_CATEGORIES = [
-    'Healthy',
     'Early Blight',
     'Late Blight',
-    'Bacterial Spot',
-    'Virus',
+    'Healthy',
 ];
 
 // Management advice for each disease
 export const DISEASE_ADVICE: { [key: string]: string } = {
-    Healthy: 'Your plant looks healthy! Continue with regular monitoring and good agricultural practices.',
+    Healthy:
+        'Plant appears healthy. Continue routine scouting, balanced fertilization, and good irrigation practices.',
     'Early Blight':
-        'Apply fungicides containing chlorothalonil or mancozeb. Remove infected leaves and improve air circulation. Water at the base of plants to avoid wetting foliage.',
+        'Apply recommended fungicides promptly, remove affected leaves, improve airflow, and avoid overhead irrigation.',
     'Late Blight':
-        'This is a serious disease. Apply fungicides immediately (copper-based or systemic fungicides). Remove and destroy infected plants. Avoid overhead irrigation.',
-    'Bacterial Spot':
-        'Apply copper-based bactericides. Remove infected plant parts. Practice crop rotation and avoid working in fields when plants are wet.',
-    Virus:
-        'Remove and destroy infected plants immediately. Control insect vectors (aphids, thrips). Use virus-free seed and practice strict sanitation.',
+        'Urgent management needed: apply suitable fungicide immediately, isolate severely infected plants, and improve field sanitation.',
+};
+
+type TopPrediction = {
+    className: string;
+    confidence: number;
+};
+
+const clamp = (value: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, value));
+
+const mapClassName = (index: number, outputSize: number): string => {
+    if (index < DISEASE_CATEGORIES.length) {
+        return DISEASE_CATEGORIES[index];
+    }
+
+    return `Class ${index + 1}/${outputSize}`;
+};
+
+const parseModelInputShape = (activeModel: TensorflowModel): { width: number; height: number } => {
+    const input = activeModel.inputs?.[0];
+    const shape = input?.shape ?? [];
+
+    if (shape.length >= 4) {
+        const dim2 = Number(shape[1]);
+        const dim3 = Number(shape[2]);
+
+        if (Number.isFinite(dim2) && Number.isFinite(dim3) && dim2 > 0 && dim3 > 0) {
+            return { width: dim3, height: dim2 };
+        }
+    }
+
+    return { width: 224, height: 224 };
+};
+
+const getOutputArray = (rawOutput: unknown): Float32Array => {
+    if (rawOutput instanceof Float32Array) {
+        return rawOutput;
+    }
+
+    if (rawOutput instanceof Uint8Array) {
+        const probabilities = new Float32Array(rawOutput.length);
+        for (let i = 0; i < rawOutput.length; i++) {
+            probabilities[i] = rawOutput[i] / 255;
+        }
+        return probabilities;
+    }
+
+    if (Array.isArray(rawOutput)) {
+        return new Float32Array(rawOutput as number[]);
+    }
+
+    throw new Error('Unsupported model output format');
+};
+
+const buildInputTensor = (
+    imageData: Uint8Array,
+    width: number,
+    height: number,
+    expectsFloatInput: boolean,
+): Float32Array | Uint8Array => {
+    const pixelCount = width * height;
+
+    if (expectsFloatInput) {
+        const tensor = new Float32Array(pixelCount * 3);
+        let tensorOffset = 0;
+
+        for (let i = 0; i < pixelCount; i++) {
+            const rgbaOffset = i * 4;
+            tensor[tensorOffset++] = imageData[rgbaOffset] / 255;
+            tensor[tensorOffset++] = imageData[rgbaOffset + 1] / 255;
+            tensor[tensorOffset++] = imageData[rgbaOffset + 2] / 255;
+        }
+
+        return tensor;
+    }
+
+    const tensor = new Uint8Array(pixelCount * 3);
+    let tensorOffset = 0;
+
+    for (let i = 0; i < pixelCount; i++) {
+        const rgbaOffset = i * 4;
+        tensor[tensorOffset++] = imageData[rgbaOffset];
+        tensor[tensorOffset++] = imageData[rgbaOffset + 1];
+        tensor[tensorOffset++] = imageData[rgbaOffset + 2];
+    }
+
+    return tensor;
 };
 
 // Model instance
@@ -37,9 +122,9 @@ export const diseaseDetectionService = {
                 return;
             }
 
-            // Load the TFLite model from assets
+            // Load the TFLite model converted from the trained potato_model.h5
             model = await loadTensorflowModel(
-                require('../assets/agrisphere_model.tflite')
+                require('../assets/potato_model.tflite')
             );
 
             console.log('Disease detection model loaded successfully');
@@ -58,6 +143,28 @@ export const diseaseDetectionService = {
         advice: string;
     }> => {
         try {
+            // Get the file path - handle both file:// URIs and regular paths
+            let filePath = imageUri;
+            if (imageUri.startsWith('file://')) {
+                filePath = imageUri.substring(7);
+            }
+
+            const originalImageBase64 = await RNFS.readFile(filePath, 'base64');
+
+            const leafValidation = await openAIRecommendationService.validatePotatoLeafImage({
+                imageBase64: originalImageBase64,
+                mimeType: 'image/jpeg',
+            });
+
+            if (!leafValidation.isPotatoLeaf) {
+                const reason = leafValidation.reason
+                    ? ` ${leafValidation.reason}`
+                    : '';
+                throw new Error(
+                    `This image is not a potato leaf. Please upload a clear potato leaf image before running detection.${reason}`,
+                );
+            }
+
             if (!model) {
                 await diseaseDetectionService.initialize();
             }
@@ -66,27 +173,57 @@ export const diseaseDetectionService = {
                 throw new Error('Model not initialized');
             }
 
-            // Get the file path - handle both file:// URIs and regular paths
-            let filePath = imageUri;
-            if (imageUri.startsWith('file://')) {
-                filePath = imageUri.substring(7);
-            }
+            const { width, height } = parseModelInputShape(model);
 
-            // Read image file as base64
-            const imageBase64 = await RNFS.readFile(filePath, 'base64');
+            // Resize before decoding so tensor shape matches model input
+            const resizedImage = await ImageResizer.createResizedImage(
+                filePath,
+                width,
+                height,
+                'JPEG',
+                100,
+                0,
+                undefined,
+                false,
+                { mode: 'stretch', onlyScaleDown: false }
+            );
+
+            const resizedPath = resizedImage.uri.startsWith('file://')
+                ? resizedImage.uri.substring(7)
+                : resizedImage.uri;
+
+            // Read resized image file as base64
+            const imageBase64 = await RNFS.readFile(resizedPath, 'base64');
 
             // Convert base64 to Uint8Array
             const binaryString = atob(imageBase64);
-            const uint8Array = new Uint8Array(binaryString.length);
+            const jpegBytes = new Uint8Array(binaryString.length);
             for (let i = 0; i < binaryString.length; i++) {
-                uint8Array[i] = binaryString.charCodeAt(i) & 0xff;
+                jpegBytes[i] = binaryString.charCodeAt(i) & 0xff;
             }
 
+            // Decode JPEG to RGBA pixel data
+            const decoded = jpeg.decode(jpegBytes, { useTArray: true });
+            if (!decoded || !decoded.data) {
+                throw new Error('Failed to decode image for model input');
+            }
+
+            const inputInfo = model.inputs?.[0];
+            const inputDtype = String(inputInfo?.dataType || '').toLowerCase();
+            const expectsFloatInput = inputDtype.includes('float');
+
+            const inputTensor = buildInputTensor(
+                decoded.data,
+                width,
+                height,
+                expectsFloatInput,
+            );
+
             // Run inference on the image data
-            const outputs = model.runSync([uint8Array]);
+            const outputs = model.runSync([inputTensor]);
 
             // Get output probabilities
-            const probabilities = outputs[0] as Float32Array;
+            const probabilities = getOutputArray(outputs[0]);
 
             if (!probabilities || probabilities.length === 0) {
                 throw new Error('Model output is empty');
@@ -102,9 +239,30 @@ export const diseaseDetectionService = {
                 }
             }
 
-            const diseaseName = DISEASE_CATEGORIES[maxIndex] || 'Unknown';
-            const confidence = Math.max(0, Math.min(1, maxProb)); // Clamp to 0-1
-            const advice = DISEASE_ADVICE[diseaseName] || 'Please consult with an agricultural expert.';
+            const diseaseName = mapClassName(maxIndex, probabilities.length);
+            const confidence = clamp(maxProb, 0, 1);
+
+            const sortedPredictions: TopPrediction[] = Array.from(probabilities)
+                .map((probability, index) => ({
+                    className: mapClassName(index, probabilities.length),
+                    confidence: clamp(probability, 0, 1),
+                }))
+                .sort((a, b) => b.confidence - a.confidence)
+                .slice(0, 3);
+
+            let advice = DISEASE_ADVICE[diseaseName] || 'Please consult with an agricultural expert.';
+            try {
+                advice = await openAIRecommendationService.generateDiseaseRecommendation({
+                    predictedDisease: diseaseName,
+                    confidence: Math.round(confidence * 100),
+                    topPredictions: sortedPredictions.map(item => ({
+                        className: item.className,
+                        confidence: Math.round(item.confidence * 100),
+                    })),
+                });
+            } catch (recommendationError) {
+                console.warn('OpenAI recommendation fallback used:', recommendationError);
+            }
 
             console.log('Disease detected:', diseaseName, 'Confidence:', confidence);
 

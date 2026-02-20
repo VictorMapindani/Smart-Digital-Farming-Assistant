@@ -44,10 +44,11 @@ const ProductsScreen = () => {
       <Card style={styles.card}>
         <Card.Content>
           <View style={styles.productHeader}>
-            <Text variant="titleLarge">{item.name}</Text>
+            <Text variant="titleLarge" style={styles.productName}>{item.name}</Text>
             <Chip
               icon={item.inStock ? 'check-circle' : 'cancel'}
               mode={item.inStock ? 'flat' : 'outlined'}
+              textStyle={styles.chipText}
               style={item.inStock ? styles.inStockChip : styles.outOfStockChip}>
               {item.inStock ? 'In Stock' : 'Out of Stock'}
             </Chip>
@@ -118,6 +119,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 5,
   },
+  productName: {
+    color: '#000',
+  },
+  chipText: {
+    color: '#000',
+  },
   inStockChip: {
     backgroundColor: '#4CAF50',
   },
@@ -125,7 +132,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f44336',
   },
   category: {
-    color: '#666',
+    color: '#000',
     marginBottom: 5,
   },
   price: {
@@ -134,7 +141,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   description: {
-    color: '#666',
+    color: '#000',
     marginTop: 10,
     lineHeight: 18,
   },
@@ -145,11 +152,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 20,
-    color: '#666',
+    color: '#000',
   },
   emptySubtext: {
     marginTop: 5,
-    color: '#999',
+    color: '#000',
   },
   fab: {
     position: 'absolute',

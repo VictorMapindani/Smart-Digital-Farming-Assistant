@@ -130,7 +130,7 @@ const AddFieldScreen = () => {
 
         <Button
           mode="outlined"
-          icon="location-on"
+          icon="map-marker"
           onPress={handleGetLocation}
           loading={gettingLocation}
           style={styles.locationButton}>

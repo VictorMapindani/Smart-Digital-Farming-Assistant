@@ -88,7 +88,7 @@ const NearbyDealersScreen = () => {
                 {item.dealerName}
               </Text>
             </View>
-            <Chip icon="location-on" mode="outlined">
+            <Chip icon="map-marker" mode="outlined">
               {item.distance.toFixed(1)} km
             </Chip>
           </View>
@@ -211,12 +211,12 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 15,
-    color: '#666',
+    color: '#000',
   },
   errorText: {
     marginTop: 15,
     textAlign: 'center',
-    color: '#666',
+    color: '#000',
   },
   retryButton: {
     marginTop: 20,
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dealerName: {
-    color: '#666',
+    color: '#000',
     marginTop: 5,
   },
   addressRow: {
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   address: {
-    color: '#666',
+    color: '#000',
     flex: 1,
   },
   phoneRow: {
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   moreProducts: {
-    color: '#999',
+    color: '#000',
     marginTop: 5,
     fontStyle: 'italic',
   },
@@ -292,11 +292,11 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     marginTop: 20,
-    color: '#666',
+    color: '#000',
   },
   emptySubtext: {
     marginTop: 5,
-    color: '#999',
+    color: '#000',
     textAlign: 'center',
   },
 });

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,16 +7,16 @@ import {
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
-import {Button, Text, Card, Chip} from 'react-native-paper';
-import {launchImageLibrary, launchCamera, ImagePickerResponse} from 'react-native-image-picker';
-import {useAuth} from '../../context/AuthContext';
-import {diseaseDetectionService} from '../../services/diseaseDetectionService';
-import {scanService} from '../../services/scanService';
-import {locationService} from '../../services/locationService';
-import {useNavigation} from '@react-navigation/native';
+import { Button, Text, Card, Chip } from 'react-native-paper';
+import { launchImageLibrary, launchCamera, ImagePickerResponse } from 'react-native-image-picker';
+import { useAuth } from '../../context/AuthContext';
+import { diseaseDetectionService } from '../../services/diseaseDetectionService';
+import { scanService } from '../../services/scanService';
+import { locationService } from '../../services/locationService';
+import { useNavigation } from '@react-navigation/native';
 
 const DiseaseDetectionScreen = () => {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const navigation = useNavigation();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [detecting, setDetecting] = useState(false);
@@ -32,19 +32,19 @@ const DiseaseDetectionScreen = () => {
       'Select Image',
       'Choose an option',
       [
-        {text: 'Camera', onPress: () => openCamera()},
-        {text: 'Gallery', onPress: () => openGallery()},
-        {text: 'Cancel', style: 'cancel'},
+        { text: 'Camera', onPress: () => openCamera() },
+        { text: 'Gallery', onPress: () => openGallery() },
+        { text: 'Cancel', style: 'cancel' },
       ],
     );
   };
 
   const openCamera = () => {
-    launchCamera({mediaType: 'photo', quality: 0.8}, handleImageResponse);
+    launchCamera({ mediaType: 'photo', quality: 0.8 }, handleImageResponse);
   };
 
   const openGallery = () => {
-    launchImageLibrary({mediaType: 'photo', quality: 0.8}, handleImageResponse);
+    launchImageLibrary({ mediaType: 'photo', quality: 0.8 }, handleImageResponse);
   };
 
   const handleImageResponse = (response: ImagePickerResponse) => {
@@ -132,7 +132,7 @@ const DiseaseDetectionScreen = () => {
               </Text>
               <Button
                 mode="contained"
-                icon="camera-alt"
+                icon="camera"
                 onPress={handleImagePicker}
                 style={styles.selectButton}>
                 Select Image
@@ -142,7 +142,7 @@ const DiseaseDetectionScreen = () => {
         ) : (
           <>
             <Card style={styles.imageCard}>
-              <Image source={{uri: imageUri}} style={styles.image} />
+              <Image source={{ uri: imageUri }} style={styles.image} />
             </Card>
 
             {!result ? (
@@ -162,6 +162,7 @@ const DiseaseDetectionScreen = () => {
                     <Chip
                       icon={result.diseaseName === 'Healthy' ? 'check-circle' : 'warning'}
                       mode={result.diseaseName === 'Healthy' ? 'flat' : 'outlined'}
+                      textStyle={styles.resultChipText}
                       style={
                         result.diseaseName === 'Healthy'
                           ? styles.healthyChip
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   subtitle: {
-    color: '#666',
+    color: '#000',
     marginBottom: 20,
   },
   imageCard: {
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
     minHeight: 200,
   },
   placeholderText: {
-    color: '#999',
+    color: '#000',
     marginBottom: 20,
   },
   selectButton: {
@@ -256,18 +257,22 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   healthyChip: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#C8E6C9',
   },
   diseaseChip: {
-    backgroundColor: '#FF9800',
+    backgroundColor: '#FFE0B2',
+  },
+  resultChipText: {
+    color: '#000',
   },
   confidence: {
     marginTop: 10,
-    color: '#666',
+    color: '#000',
   },
   advice: {
     marginTop: 15,
     lineHeight: 22,
+    color: '#000',
   },
   saveButton: {
     marginTop: 20,

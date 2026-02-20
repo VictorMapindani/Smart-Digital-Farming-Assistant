@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,16 +6,16 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import {TextInput, Button, Text, Snackbar} from 'react-native-paper';
-import {useAuth} from '../../context/AuthContext';
-import {useNavigation} from '@react-navigation/native';
+import { TextInput, Button, Text, Snackbar } from 'react-native-paper';
+import { useAuth } from '../../context/AuthContext';
+import { useNavigation } from '@react-navigation/native';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const {login} = useAuth();
+  const { login } = useAuth();
   const navigation = useNavigation();
 
   const handleLogin = async () => {
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     padding: 20,
     elevation: 3,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: '#666',
+    color: '#000',
     marginBottom: 30,
   },
   input: {
