@@ -62,7 +62,7 @@ const FarmerDashboardScreen = () => {
               <Text variant="headlineMedium" style={styles.statNumber}>
                 {fieldCount}
               </Text>
-              <Text variant="bodyMedium">Fields</Text>
+              <Text variant="bodyMedium" style={styles.bodyText}>Fields</Text>
             </Card.Content>
           </Card>
 
@@ -72,7 +72,7 @@ const FarmerDashboardScreen = () => {
               <Text variant="headlineMedium" style={styles.statNumber}>
                 {stats.totalScans}
               </Text>
-              <Text variant="bodyMedium">Total Scans</Text>
+              <Text variant="bodyMedium" style={styles.bodyText}>Total Scans</Text>
             </Card.Content>
           </Card>
         </View>
@@ -85,7 +85,7 @@ const FarmerDashboardScreen = () => {
             </Text>
             <View style={styles.healthStats}>
               <View style={styles.healthRow}>
-                <Text variant="bodyLarge">Healthy Plants</Text>
+                <Text variant="bodyLarge" style={styles.bodyText}>Healthy Plants</Text>
                 <Text variant="bodyLarge" style={styles.healthyText}>
                   {stats.healthyCount} ({healthyPercentage.toFixed(1)}%)
                 </Text>
@@ -96,7 +96,7 @@ const FarmerDashboardScreen = () => {
                 style={styles.progressBar}
               />
               <View style={styles.healthRow}>
-                <Text variant="bodyLarge">Diseases Detected</Text>
+                <Text variant="bodyLarge" style={styles.bodyText}>Diseases Detected</Text>
                 <Text variant="bodyLarge" style={styles.diseaseText}>
                   {stats.diseaseCount}
                 </Text>
@@ -131,7 +131,7 @@ const FarmerDashboardScreen = () => {
                 Your Rating
               </Text>
               <View style={styles.ratingRow}>
-                <Icon name="star" size={32} color="#FFC107" style={{ marginRight: 10 }} />
+                <Icon name="star" size={32} color="#708090" style={{ marginRight: 10 }} />
                 <Text variant="headlineMedium" style={styles.rating}>
                   {user.rating.toFixed(1)} / 5.0
                 </Text>
@@ -158,6 +158,7 @@ const styles = StyleSheet.create({
   title: {
     fontWeight: 'bold',
     marginBottom: 20,
+    color: '#000',
   },
   statsGrid: {
     flexDirection: 'row',
@@ -182,6 +183,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontWeight: 'bold',
     marginBottom: 15,
+    color: '#000',
   },
   healthStats: {
   },
@@ -191,11 +193,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   healthyText: {
-    color: '#4CAF50',
+    color: '#000',
     fontWeight: '600',
   },
   diseaseText: {
-    color: '#FF9800',
+    color: '#000',
     fontWeight: '600',
   },
   progressBar: {
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   diseaseName: {
-    color: '#FF9800',
+    color: '#000',
     fontWeight: 'bold',
     marginVertical: 10,
   },
@@ -219,6 +221,10 @@ const styles = StyleSheet.create({
   },
   rating: {
     fontWeight: 'bold',
+    color: '#000',
+  },
+  bodyText: {
+    color: '#000',
   },
   ratingNote: {
     color: '#000',

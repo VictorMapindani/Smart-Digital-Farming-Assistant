@@ -52,26 +52,29 @@ const FieldsScreen = () => {
     return (
       <Card
         style={styles.card}
-        onPress={() => {
-          // Navigate to field details if needed
-        }}>
+        onPress={() =>
+          navigation.navigate(
+            'Advisories' as never,
+            { fieldId: item.id, fieldName: item.name } as never,
+          )
+        }>
         <Card.Content>
           <View style={styles.fieldHeader}>
-            <Text variant="titleLarge">{item.name}</Text>
+            <Text variant="titleLarge" style={styles.titleText}>{item.name}</Text>
             <Chip icon="sprout" mode="outlined" compact>
               {item.variety}
             </Chip>
           </View>
           <View style={styles.fieldInfo}>
             <View style={styles.infoRow}>
-              <Icon name="calendar-today" size={16} color="#666" style={{ marginRight: 8 }} />
+              <Icon name="calendar-today" size={16} color="#708090" style={{ marginRight: 8 }} />
               <Text variant="bodyMedium" style={styles.infoText}>
                 Planted: {format(item.plantingDate, 'MMM dd, yyyy')}
               </Text>
             </View>
             {item.location.address && (
               <View style={styles.infoRow}>
-                <Icon name="location-on" size={16} color="#666" style={{ marginRight: 8 }} />
+                <Icon name="location-on" size={16} color="#708090" style={{ marginRight: 8 }} />
                 <Text variant="bodyMedium" style={styles.infoText} numberOfLines={1}>
                   {item.location.address}
                 </Text>
@@ -101,7 +104,7 @@ const FieldsScreen = () => {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Icon name="agriculture" size={64} color="#ccc" />
+            <Icon name="agriculture" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
               No fields yet
             </Text>
@@ -140,6 +143,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   fieldInfo: {
+  },
+  titleText: {
+    color: '#000',
   },
   infoRow: {
     flexDirection: 'row',

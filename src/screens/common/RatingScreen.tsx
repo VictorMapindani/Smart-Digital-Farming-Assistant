@@ -94,7 +94,7 @@ const RatingScreen = () => {
                 key={star}
                 name={star <= rating ? 'star' : 'star-border'}
                 size={48}
-                color={star <= rating ? '#FFC107' : '#ccc'}
+                color={star <= rating ? '#708090' : '#708090'}
                 onPress={() => setRating(star)}
                 style={styles.star}
               />
@@ -114,6 +114,7 @@ const RatingScreen = () => {
           mode="outlined"
           multiline
           numberOfLines={4}
+          textColor="#000"
           style={styles.input}
           placeholder="Share your experience..."
         />

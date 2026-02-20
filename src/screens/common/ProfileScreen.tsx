@@ -46,14 +46,14 @@ const ProfileScreen = () => {
         <Card style={styles.card}>
           <Card.Content>
             <View style={styles.infoRow}>
-              <Icon name="email" size={20} color="#666" style={styles.icon} />
+              <Icon name="email" size={20} color="#708090" style={styles.icon} />
               <Text variant="bodyLarge" style={styles.infoText}>
                 {user.email}
               </Text>
             </View>
             {user.phone && (
               <View style={styles.infoRow}>
-                <Icon name="phone" size={20} color="#666" style={styles.icon} />
+                <Icon name="phone" size={20} color="#708090" style={styles.icon} />
                 <Text variant="bodyLarge" style={styles.infoText}>
                   {user.phone}
                 </Text>
@@ -61,7 +61,7 @@ const ProfileScreen = () => {
             )}
             {(user.rating !== undefined && user.rating !== null) && (
               <View style={styles.infoRow}>
-                <Icon name="star" size={20} color="#FFC107" style={styles.icon} />
+                <Icon name="star" size={20} color="#708090" style={styles.icon} />
                 <Text variant="bodyLarge" style={styles.infoText}>
                   Rating: {user.rating.toFixed(1)} / 5.0 ({user.totalRatings || 0} ratings)
                 </Text>
@@ -74,7 +74,7 @@ const ProfileScreen = () => {
           mode="contained"
           onPress={handleLogout}
           style={styles.logoutButton}
-          buttonColor="#f44336">
+          buttonColor="#708090">
           Logout
         </Button>
       </View>

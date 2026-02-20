@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, FlatList } from 'react-native';
+import { View, StyleSheet, FlatList, Alert } from 'react-native';
 import { Card, Text, Chip, Button } from 'react-native-paper';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { fieldService } from '../../services/fieldService';
 import { advisoryService } from '../../services/advisoryService';
@@ -10,6 +10,9 @@ import { format } from 'date-fns';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const AdvisoriesScreen = () => {
+  const route = useRoute();
+  const selectedFieldId = (route.params as any)?.fieldId as string | undefined;
+  const selectedFieldNameFromParams = (route.params as any)?.fieldName as string | undefined;
   const { user } = useAuth();
   const [advisories, setAdvisories] = useState<CropAdvisory[]>([]);
   const [fields, setFields] = useState<Field[]>([]);
@@ -42,10 +45,26 @@ const AdvisoriesScreen = () => {
         (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
       );
 
-      setAdvisories(allAdvisories);
+      const filteredAdvisories = selectedFieldId
+        ? allAdvisories.filter(a => a.fieldId === selectedFieldId)
+        : allAdvisories;
+
+      setAdvisories(filteredAdvisories);
 
       // Check and create new advisories
-      await advisoryService.checkAndCreateAdvisories(fieldsData);
+      const newAdvisories = await advisoryService.checkAndCreateAdvisories(fieldsData);
+
+      // Notify user if new advisories were generated
+      if (newAdvisories.length > 0 && !selectedFieldId) {
+        const fieldName = fieldsData.find(f => f.id === newAdvisories[0].fieldId)?.name || 'Your field';
+        const stageName = newAdvisories[0].stage.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+        Alert.alert(
+          '🌱 New Advisory',
+          `Your ${fieldName} has entered the ${stageName} stage. Check your advisories for recommendations.`,
+          [{ text: 'OK' }]
+        );
+      }
     } catch (error) {
       console.error('Failed to load advisories:', error);
     } finally {
@@ -57,6 +76,10 @@ const AdvisoriesScreen = () => {
     const field = fields.find(f => f.id === fieldId);
     return field?.name || 'Unknown Field';
   };
+
+  const selectedFieldName = selectedFieldId
+    ? selectedFieldNameFromParams || getFieldName(selectedFieldId)
+    : undefined;
 
   const handleMarkAsRead = async (advisoryId: string) => {
     try {
@@ -77,7 +100,7 @@ const AdvisoriesScreen = () => {
         <Card.Content>
           <View style={styles.advisoryHeader}>
             <View style={styles.headerLeft}>
-              <Text variant="titleLarge">{item.title}</Text>
+              <Text variant="titleLarge" style={styles.titleText}>{item.title}</Text>
               <Text variant="bodySmall" style={styles.fieldName}>
                 {getFieldName(item.fieldId)}
               </Text>
@@ -121,14 +144,25 @@ const AdvisoriesScreen = () => {
         renderItem={renderAdvisory}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          selectedFieldId ? (
+            <View style={styles.selectedFieldHeader}>
+              <Text variant="titleMedium" style={styles.selectedFieldTitle}>
+                Recommendations for: {selectedFieldName}
+              </Text>
+            </View>
+          ) : null
+        }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Icon name="notifications-none" size={64} color="#ccc" />
+            <Icon name="notifications-none" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
               No advisories yet
             </Text>
             <Text variant="bodyMedium" style={styles.emptySubtext}>
-              Advisories will appear here as your crops progress through different stages
+              {selectedFieldId
+                ? 'No recommendations found for this field yet'
+                : 'Advisories will appear here as your crops progress through different stages'}
             </Text>
           </View>
         }
@@ -182,9 +216,23 @@ const styles = StyleSheet.create({
   message: {
     lineHeight: 22,
     marginBottom: 10,
+    color: '#000',
+  },
+  titleText: {
+    color: '#000',
   },
   markReadButton: {
     alignSelf: 'flex-start',
+  },
+  selectedFieldHeader: {
+    backgroundColor: 'white',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  selectedFieldTitle: {
+    color: '#000',
+    fontWeight: '600',
   },
   emptyContainer: {
     alignItems: 'center',

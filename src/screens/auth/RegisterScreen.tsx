@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,10 +6,10 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import {TextInput, Button, Text, Snackbar, SegmentedButtons} from 'react-native-paper';
-import {useAuth} from '../../context/AuthContext';
-import {useNavigation} from '@react-navigation/native';
-import {UserType} from '../../types';
+import { TextInput, Button, Text, Snackbar, SegmentedButtons } from 'react-native-paper';
+import { useAuth } from '../../context/AuthContext';
+import { useNavigation } from '@react-navigation/native';
+import { UserType } from '../../types';
 
 const RegisterScreen = () => {
   const [name, setName] = useState('');
@@ -20,7 +20,7 @@ const RegisterScreen = () => {
   const [userType, setUserType] = useState<UserType>('farmer');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const {register} = useAuth();
+  const { register } = useAuth();
   const navigation = useNavigation();
 
   const handleRegister = async () => {
@@ -65,8 +65,8 @@ const RegisterScreen = () => {
             value={userType}
             onValueChange={value => setUserType(value as UserType)}
             buttons={[
-              {value: 'farmer', label: 'Farmer'},
-              {value: 'dealer', label: 'Dealer'},
+              { value: 'farmer', label: 'Farmer' },
+              { value: 'dealer', label: 'Dealer' },
             ]}
             style={styles.segmentedButtons}
           />
@@ -76,6 +76,7 @@ const RegisterScreen = () => {
             value={name}
             onChangeText={setName}
             mode="outlined"
+            textColor="#000"
             style={styles.input}
           />
 
@@ -86,6 +87,7 @@ const RegisterScreen = () => {
             mode="outlined"
             keyboardType="email-address"
             autoCapitalize="none"
+            textColor="#000"
             style={styles.input}
           />
 
@@ -95,6 +97,7 @@ const RegisterScreen = () => {
             onChangeText={setPhone}
             mode="outlined"
             keyboardType="phone-pad"
+            textColor="#000"
             style={styles.input}
           />
 
@@ -104,6 +107,7 @@ const RegisterScreen = () => {
             onChangeText={setPassword}
             mode="outlined"
             secureTextEntry
+            textColor="#000"
             style={styles.input}
           />
 
@@ -113,6 +117,7 @@ const RegisterScreen = () => {
             onChangeText={setConfirmPassword}
             mode="outlined"
             secureTextEntry
+            textColor="#000"
             style={styles.input}
           />
 
@@ -160,7 +165,7 @@ const styles = StyleSheet.create({
     padding: 20,
     elevation: 3,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },

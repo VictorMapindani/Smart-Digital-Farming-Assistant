@@ -81,7 +81,7 @@ const ProductsScreen = () => {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Icon name="inventory" size={64} color="#ccc" />
+            <Icon name="inventory" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
               No products yet
             </Text>
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
   },
   outOfStockChip: {
-    backgroundColor: '#f44336',
+    backgroundColor: '#708090',
   },
   category: {
     color: '#000',

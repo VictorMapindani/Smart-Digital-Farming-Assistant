@@ -48,7 +48,7 @@ const WarehousesScreen = () => {
           </View>
           {item.location.address && (
             <View style={styles.infoRow}>
-              <Icon name="location-on" size={16} color="#666" style={{ marginRight: 8 }} />
+              <Icon name="location-on" size={16} color="#708090" style={{ marginRight: 8 }} />
               <Text variant="bodyMedium" style={styles.infoText} numberOfLines={2}>
                 {item.location.address}
               </Text>
@@ -56,7 +56,7 @@ const WarehousesScreen = () => {
           )}
           {item.phone && (
             <View style={styles.infoRow}>
-              <Icon name="phone" size={16} color="#666" style={{ marginRight: 8 }} />
+              <Icon name="phone" size={16} color="#708090" style={{ marginRight: 8 }} />
               <Text variant="bodyMedium" style={styles.phoneText}>{item.phone}</Text>
             </View>
           )}
@@ -77,7 +77,7 @@ const WarehousesScreen = () => {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Icon name="warehouse" size={64} color="#ccc" />
+            <Icon name="warehouse" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
               No warehouses yet
             </Text>

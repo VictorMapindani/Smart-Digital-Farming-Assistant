@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, FlatList, Image } from 'react-native';
+import { View, StyleSheet, FlatList, Image, ActivityIndicator } from 'react-native';
 import { Card, Text, Chip, FAB } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
@@ -39,7 +39,7 @@ const ScanHistoryScreen = () => {
       <Card style={styles.card}>
         <Card.Content>
           <View style={styles.scanHeader}>
-            <Text variant="titleMedium">{item.diseaseName}</Text>
+            <Text variant="titleMedium" style={styles.titleText}>{item.diseaseName}</Text>
             <Chip
               icon={isHealthy ? 'check-circle' : 'warning'}
               mode={isHealthy ? 'flat' : 'outlined'}
@@ -62,6 +62,17 @@ const ScanHistoryScreen = () => {
     );
   };
 
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#708090" />
+        <Text variant="bodyMedium" style={styles.loadingText}>
+          Loading scan history...
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <FlatList
@@ -71,7 +82,7 @@ const ScanHistoryScreen = () => {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Icon name="camera-alt" size={64} color="#ccc" />
+            <Icon name="camera-alt" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
               No scans yet
             </Text>
@@ -89,6 +100,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: '#f5f5f5',
+  },
+  loadingText: {
+    marginTop: 15,
+    color: '#000',
   },
   listContent: {
     padding: 15,
@@ -109,9 +131,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
   },
   diseaseChip: {
-    backgroundColor: '#FF9800',
+    backgroundColor: '#708090',
   },
   chipText: {
+    color: '#000',
+  },
+  titleText: {
     color: '#000',
   },
   scanImage: {

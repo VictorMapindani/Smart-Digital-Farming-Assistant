@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl, Alert } from 'react-native';
 import { Card, Text, Button, FAB, Chip } from 'react-native-paper';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
@@ -53,6 +53,24 @@ const FarmerHomeScreen = () => {
           .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
           .slice(0, 5),
       );
+
+      // Check and create new advisories
+      const newAdvisories = await advisoryService.checkAndCreateAdvisories(fieldsData);
+
+      // Notify user if new advisories were generated
+      if (newAdvisories.length > 0) {
+        const fieldName = fieldsData.find(f => f.id === newAdvisories[0].fieldId)?.name || 'Your field';
+        const stageName = newAdvisories[0].stage.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+        Alert.alert(
+          '🌱 Crop Stage Change',
+          `${fieldName} has progressed to the ${stageName} stage. Tap "View Advisories" to see recommendations.`,
+          [
+            { text: 'View Advisories', onPress: () => navigation.navigate('Advisories' as never) },
+            { text: 'Later', style: 'cancel' }
+          ]
+        );
+      }
     } catch (error) {
       console.error('Failed to load data:', error);
     } finally {
@@ -89,7 +107,7 @@ const FarmerHomeScreen = () => {
               <Text variant="titleLarge" style={styles.statNumber}>
                 {fields.length}
               </Text>
-              <Text variant="bodySmall">Fields</Text>
+              <Text variant="bodySmall" style={styles.bodyText}>Fields</Text>
             </Card.Content>
           </Card>
           <Card style={styles.statCard}>
@@ -97,7 +115,7 @@ const FarmerHomeScreen = () => {
               <Text variant="titleLarge" style={styles.statNumber}>
                 {stats.totalScans}
               </Text>
-              <Text variant="bodySmall">Total Scans</Text>
+              <Text variant="bodySmall" style={styles.bodyText}>Total Scans</Text>
             </Card.Content>
           </Card>
           <Card style={styles.statCard}>
@@ -105,7 +123,7 @@ const FarmerHomeScreen = () => {
               <Text variant="titleLarge" style={styles.statNumber}>
                 {stats.diseaseCount}
               </Text>
-              <Text variant="bodySmall">Issues Found</Text>
+              <Text variant="bodySmall" style={styles.bodyText}>Issues Found</Text>
             </Card.Content>
           </Card>
         </View>
@@ -114,7 +132,7 @@ const FarmerHomeScreen = () => {
         {advisories.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text variant="titleLarge">Recent Advisories</Text>
+              <Text variant="titleLarge" style={styles.titleText}>Recent Advisories</Text>
               <Button
                 mode="text"
                 onPress={() => navigation.navigate('Advisories' as never)}>
@@ -128,12 +146,12 @@ const FarmerHomeScreen = () => {
                 onPress={() => navigation.navigate('Advisories' as never)}>
                 <Card.Content>
                   <View style={styles.advisoryHeader}>
-                    <Text variant="titleMedium">{advisory.title}</Text>
+                    <Text variant="titleMedium" style={styles.titleText}>{advisory.title}</Text>
                     <Chip icon="info" mode="outlined" compact>
                       {advisory.stage.replace('_', ' ')}
                     </Chip>
                   </View>
-                  <Text variant="bodySmall" numberOfLines={2}>
+                  <Text variant="bodySmall" style={styles.bodyText} numberOfLines={2}>
                     {advisory.message}
                   </Text>
                 </Card.Content>
@@ -229,6 +247,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginBottom: 15,
     fontWeight: 'bold',
+    color: '#000',
+  },
+  titleText: {
+    color: '#000',
+  },
+  bodyText: {
+    color: '#000',
   },
   card: {
     marginBottom: 10,

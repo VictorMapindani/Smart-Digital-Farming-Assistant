@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { StatusBar, Platform, LogBox } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Provider as PaperProvider } from 'react-native-paper';
+import { Provider as PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { AuthProvider } from './context/AuthContext';
 import AppNavigator from './navigation/AppNavigator';
 import { diseaseDetectionService } from './services/diseaseDetectionService';
+import { initializeNotifications } from './services/notificationService';
 
 // Ignore specific warnings
 LogBox.ignoreLogs([
@@ -13,15 +14,30 @@ LogBox.ignoreLogs([
   'Require cycle:',
 ]);
 
+const appTheme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: '#708090',
+    secondary: '#708090',
+    tertiary: '#708090',
+    outline: '#708090',
+    onSurfaceVariant: '#708090',
+  },
+};
+
 const App = () => {
   useEffect(() => {
     // Initialize disease detection service when app starts
     diseaseDetectionService.initialize().catch(console.error);
+
+    // Initialize notifications
+    initializeNotifications().catch(console.error);
   }, []);
 
   return (
     <SafeAreaProvider>
-      <PaperProvider>
+      <PaperProvider theme={appTheme}>
         <AuthProvider>
           <StatusBar
             barStyle={Platform.OS === 'ios' ? 'dark-content' : 'light-content'}

@@ -1,5 +1,5 @@
-import {firestore} from '../config/firebase';
-import {Rating, User} from '../types';
+import { firestore } from '../config/firebase';
+import { Rating, User } from '../types';
 
 export const ratingService = {
   // Submit rating
@@ -69,14 +69,17 @@ export const ratingService = {
       const snapshot = await firestore()
         .collection('ratings')
         .where('toUserId', '==', userId)
-        .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map(doc => ({
+      const ratings = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as Rating[];
+
+      return ratings.sort(
+        (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+      );
     } catch (error: any) {
       throw new Error(error.message || 'Failed to fetch ratings');
     }

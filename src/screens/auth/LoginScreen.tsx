@@ -56,6 +56,7 @@ const LoginScreen = () => {
             mode="outlined"
             keyboardType="email-address"
             autoCapitalize="none"
+            textColor="#000"
             style={styles.input}
           />
 
@@ -65,6 +66,7 @@ const LoginScreen = () => {
             onChangeText={setPassword}
             mode="outlined"
             secureTextEntry
+            textColor="#000"
             style={styles.input}
           />
 

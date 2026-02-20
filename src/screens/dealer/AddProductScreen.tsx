@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   noWarehouseSection: {
     marginBottom: 15,
     padding: 20,
-    backgroundColor: '#FFF3E0',
+    backgroundColor: '#E3E8EC',
     borderRadius: 8,
     alignItems: 'center',
   },
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   addWarehouseButton: {
-    backgroundColor: '#FF9800',
+    backgroundColor: '#708090',
   },
   label: {
     marginBottom: 10,

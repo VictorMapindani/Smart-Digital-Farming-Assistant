@@ -67,7 +67,7 @@ const DealerHomeScreen = () => {
           </Card>
           <Card style={styles.statCard}>
             <Card.Content>
-              <Icon name="star" size={32} color="#FFC107" />
+              <Icon name="star" size={32} color="#708090" />
               <Text variant="titleLarge" style={styles.statNumber}>
                 {user?.rating?.toFixed(1) || '0.0'}
               </Text>

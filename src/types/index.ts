@@ -59,6 +59,7 @@ export interface DiseaseScan {
   farmerId: string;
   fieldId?: string;
   imageUri: string;
+  imageUrl?: string; // Firebase Storage URL for stored image
   diseaseName: string;
   confidence: number;
   advice: string;
@@ -102,7 +103,7 @@ export type CropStage =
 export interface CropStageInfo {
   stage: CropStage;
   name: string;
-  daysFromPlanting: {min: number; max: number};
+  daysFromPlanting: { min: number; max: number };
   advisories: {
     [variety: string]: string[];
   };

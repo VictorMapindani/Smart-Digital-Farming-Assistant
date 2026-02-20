@@ -83,7 +83,7 @@ const NearbyDealersScreen = () => {
         <Card.Content>
           <View style={styles.warehouseHeader}>
             <View style={styles.warehouseInfo}>
-              <Text variant="titleLarge">{item.name}</Text>
+              <Text variant="titleLarge" style={styles.titleText}>{item.name}</Text>
               <Text variant="bodyMedium" style={styles.dealerName}>
                 {item.dealerName}
               </Text>
@@ -95,7 +95,7 @@ const NearbyDealersScreen = () => {
 
           {item.location.address && (
             <View style={styles.addressRow}>
-              <Icon name="place" size={16} color="#666" style={{ marginRight: 5 }} />
+              <Icon name="place" size={16} color="#708090" style={{ marginRight: 5 }} />
               <Text variant="bodySmall" style={styles.address}>
                 {item.location.address}
               </Text>
@@ -104,8 +104,8 @@ const NearbyDealersScreen = () => {
 
           {item.phone && (
             <View style={styles.phoneRow}>
-              <Icon name="phone" size={16} color="#666" style={{ marginRight: 5 }} />
-              <Text variant="bodySmall">{item.phone}</Text>
+              <Icon name="phone" size={16} color="#708090" style={{ marginRight: 5 }} />
+              <Text variant="bodySmall" style={styles.bodyText}>{item.phone}</Text>
             </View>
           )}
 
@@ -116,7 +116,7 @@ const NearbyDealersScreen = () => {
               </Text>
               {item.products.slice(0, 3).map(product => (
                 <View key={product.id} style={styles.productRow}>
-                  <Text variant="bodyMedium">{product.name}</Text>
+                  <Text variant="bodyMedium" style={styles.bodyText}>{product.name}</Text>
                   <Text variant="bodyMedium" style={styles.productPrice}>
                     ${product.price}/{product.unit}
                   </Text>
@@ -158,7 +158,7 @@ const NearbyDealersScreen = () => {
   if (locationError) {
     return (
       <View style={styles.centerContainer}>
-        <Icon name="error-outline" size={64} color="#FF9800" />
+        <Icon name="error-outline" size={64} color="#708090" />
         <Text variant="titleMedium" style={styles.errorText}>
           {locationError}
         </Text>
@@ -184,7 +184,7 @@ const NearbyDealersScreen = () => {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Icon name="store" size={64} color="#ccc" />
+            <Icon name="store" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
               No dealers found nearby
             </Text>
@@ -243,6 +243,12 @@ const styles = StyleSheet.create({
     color: '#000',
     marginTop: 5,
   },
+  titleText: {
+    color: '#000',
+  },
+  bodyText: {
+    color: '#000',
+  },
   addressRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -266,6 +272,7 @@ const styles = StyleSheet.create({
   productsTitle: {
     fontWeight: '600',
     marginBottom: 10,
+    color: '#000',
   },
   productRow: {
     flexDirection: 'row',

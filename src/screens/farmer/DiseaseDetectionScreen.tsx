@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#C8E6C9',
   },
   diseaseChip: {
-    backgroundColor: '#FFE0B2',
+    backgroundColor: '#DCE4EA',
   },
   resultChipText: {
     color: '#000',

@@ -1,13 +1,13 @@
-import {firestore} from '../config/firebase';
-import {CropAdvisory, CropStage, Field, CropStageInfo} from '../types';
-import {differenceInDays} from 'date-fns';
+import { firestore } from '../config/firebase';
+import { CropAdvisory, CropStage, Field, CropStageInfo } from '../types';
+import { differenceInDays } from 'date-fns';
 
 // Crop stage definitions (days from planting)
 export const CROP_STAGES: CropStageInfo[] = [
   {
     stage: 'planting',
     name: 'Planting',
-    daysFromPlanting: {min: 0, max: 7},
+    daysFromPlanting: { min: 0, max: 7 },
     advisories: {
       default: [
         'Ensure proper seed spacing (30-40cm between rows)',
@@ -20,7 +20,7 @@ export const CROP_STAGES: CropStageInfo[] = [
   {
     stage: 'emergence',
     name: 'Emergence',
-    daysFromPlanting: {min: 7, max: 21},
+    daysFromPlanting: { min: 7, max: 21 },
     advisories: {
       default: [
         'Monitor for uniform emergence',
@@ -33,7 +33,7 @@ export const CROP_STAGES: CropStageInfo[] = [
   {
     stage: 'vegetative',
     name: 'Vegetative Growth',
-    daysFromPlanting: {min: 21, max: 50},
+    daysFromPlanting: { min: 21, max: 50 },
     advisories: {
       default: [
         'Continue weed control',
@@ -47,7 +47,7 @@ export const CROP_STAGES: CropStageInfo[] = [
   {
     stage: 'flowering',
     name: 'Flowering',
-    daysFromPlanting: {min: 50, max: 70},
+    daysFromPlanting: { min: 50, max: 70 },
     advisories: {
       default: [
         'Critical stage for disease monitoring',
@@ -61,7 +61,7 @@ export const CROP_STAGES: CropStageInfo[] = [
   {
     stage: 'tuber_formation',
     name: 'Tuber Formation',
-    daysFromPlanting: {min: 70, max: 100},
+    daysFromPlanting: { min: 70, max: 100 },
     advisories: {
       default: [
         'Tubers are forming - maintain soil moisture',
@@ -75,7 +75,7 @@ export const CROP_STAGES: CropStageInfo[] = [
   {
     stage: 'maturation',
     name: 'Maturation',
-    daysFromPlanting: {min: 100, max: 120},
+    daysFromPlanting: { min: 100, max: 120 },
     advisories: {
       default: [
         'Reduce irrigation gradually',
@@ -89,7 +89,7 @@ export const CROP_STAGES: CropStageInfo[] = [
   {
     stage: 'harvest',
     name: 'Harvest',
-    daysFromPlanting: {min: 120, max: 150},
+    daysFromPlanting: { min: 120, max: 150 },
     advisories: {
       default: [
         'Harvest when vines are dead',
@@ -161,14 +161,17 @@ export const advisoryService = {
       const snapshot = await firestore()
         .collection('advisories')
         .where('fieldId', '==', fieldId)
-        .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map(doc => ({
+      const advisories = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as CropAdvisory[];
+
+      return advisories.sort(
+        (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+      );
     } catch (error: any) {
       throw new Error(error.message || 'Failed to fetch advisories');
     }
@@ -180,7 +183,7 @@ export const advisoryService = {
       await firestore()
         .collection('advisories')
         .doc(advisoryId)
-        .update({read: true});
+        .update({ read: true });
     } catch (error: any) {
       throw new Error(error.message || 'Failed to mark advisory as read');
     }

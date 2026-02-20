@@ -88,7 +88,7 @@ const DealerDashboardScreen = () => {
                 </Text>
               </View>
               <View style={styles.statRow}>
-                <Icon name="cancel" size={24} color="#f44336" />
+                <Icon name="cancel" size={24} color="#708090" />
                 <Text variant="bodyLarge" style={styles.statText}>
                   Out of Stock: {outOfStockProducts}
                 </Text>
@@ -105,7 +105,7 @@ const DealerDashboardScreen = () => {
                 Your Rating
               </Text>
               <View style={styles.ratingRow}>
-                <Icon name="star" size={32} color="#FFC107" style={{ marginRight: 10 }} />
+                <Icon name="star" size={32} color="#708090" style={{ marginRight: 10 }} />
                 <Text variant="headlineMedium" style={styles.rating}>
                   {user.rating.toFixed(1)} / 5.0
                 </Text>
