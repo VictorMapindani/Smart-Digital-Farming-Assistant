@@ -13,6 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import { diseaseDetectionService } from '../../services/diseaseDetectionService';
 import { scanService } from '../../services/scanService';
 import { locationService } from '../../services/locationService';
+import { offlineSyncService } from '../../services/offlineSyncService';
 import { useNavigation } from '@react-navigation/native';
 
 const DiseaseDetectionScreen = () => {
@@ -108,6 +109,38 @@ const DiseaseDetectionScreen = () => {
         },
       ]);
     } catch (error: any) {
+      const payload = {
+        farmerId: user.id,
+        imageUri,
+        diseaseName: result.diseaseName,
+        confidence: result.confidence,
+        advice: result.advice,
+        location,
+      };
+
+      if (offlineSyncService.isLikelyOfflineError(error)) {
+        try {
+          await offlineSyncService.enqueuePendingScan(payload);
+          Alert.alert(
+            'Saved Offline',
+            'No internet connection. Your scan has been queued and will sync automatically when you are back online.',
+            [
+              {
+                text: 'OK',
+                onPress: () => {
+                  setImageUri(null);
+                  setResult(null);
+                },
+              },
+            ],
+          );
+          return;
+        } catch (queueError: any) {
+          Alert.alert('Error', queueError.message || 'Failed to queue scan offline');
+          return;
+        }
+      }
+
       Alert.alert('Error', error.message || 'Failed to save scan');
     } finally {
       setSaving(false);

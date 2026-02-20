@@ -151,18 +151,32 @@ export const diseaseDetectionService = {
 
             const originalImageBase64 = await RNFS.readFile(filePath, 'base64');
 
-            const leafValidation = await openAIRecommendationService.validatePotatoLeafImage({
-                imageBase64: originalImageBase64,
-                mimeType: 'image/jpeg',
-            });
+            try {
+                const leafValidation = await openAIRecommendationService.validatePotatoLeafImage({
+                    imageBase64: originalImageBase64,
+                    mimeType: 'image/jpeg',
+                });
 
-            if (!leafValidation.isPotatoLeaf) {
-                const reason = leafValidation.reason
-                    ? ` ${leafValidation.reason}`
-                    : '';
-                throw new Error(
-                    `This image is not a potato leaf. Please upload a clear potato leaf image before running detection.${reason}`,
-                );
+                if (!leafValidation.isPotatoLeaf) {
+                    const reason = leafValidation.reason
+                        ? ` ${leafValidation.reason}`
+                        : '';
+                    throw new Error(
+                        `This image is not a potato leaf. Please upload a clear potato leaf image before running detection.${reason}`,
+                    );
+                }
+            } catch (validationError: any) {
+                const message = String(validationError?.message || '');
+                const isConfigIssue =
+                    message.includes('OPENAI_API_KEY is not configured') ||
+                    message.toLowerCase().includes('react-native-config') ||
+                    message.toLowerCase().includes('nativemodule.rncnetinfo');
+
+                if (!isConfigIssue) {
+                    throw validationError;
+                }
+
+                console.warn('OpenAI leaf validation unavailable, continuing with model inference only.');
             }
 
             if (!model) {

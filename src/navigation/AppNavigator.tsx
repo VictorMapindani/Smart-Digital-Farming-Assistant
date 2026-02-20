@@ -1,7 +1,7 @@
 import React from 'react';
-import {NavigationContainer} from '@react-navigation/native';
-import {createStackNavigator} from '@react-navigation/stack';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 // Auth Screens
@@ -25,20 +25,21 @@ import AddWarehouseScreen from '../screens/dealer/AddWarehouseScreen';
 import ProductsScreen from '../screens/dealer/ProductsScreen';
 import AddProductScreen from '../screens/dealer/AddProductScreen';
 import DealerDashboardScreen from '../screens/dealer/DealerDashboardScreen';
+import DealerOnboardingScreen from '../screens/dealer/DealerOnboardingScreen';
 
 // Common Screens
 import ProfileScreen from '../screens/common/ProfileScreen';
 import RatingScreen from '../screens/common/RatingScreen';
 
-import {useAuth} from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const FarmerTabs = () => (
   <Tab.Navigator
-    screenOptions={({route}) => ({
-      tabBarIcon: ({focused, color, size}) => {
+    screenOptions={({ route }) => ({
+      tabBarIcon: ({ focused, color, size }) => {
         let iconName: string;
 
         if (route.name === 'Home') {
@@ -71,8 +72,8 @@ const FarmerTabs = () => (
 
 const DealerTabs = () => (
   <Tab.Navigator
-    screenOptions={({route}) => ({
-      tabBarIcon: ({focused, color, size}) => {
+    screenOptions={({ route }) => ({
+      tabBarIcon: ({ focused, color, size }) => {
         let iconName: string;
 
         if (route.name === 'Home') {
@@ -101,7 +102,7 @@ const DealerTabs = () => (
 );
 
 const AppNavigator = () => {
-  const {user, loading} = useAuth();
+  const { user, loading } = useAuth();
 
   if (loading) {
     return null; // You can add a loading screen here
@@ -109,7 +110,7 @@ const AppNavigator = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{headerShown: false}}>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!user ? (
           <>
             <Stack.Screen name="Login" component={LoginScreen} />
@@ -121,27 +122,35 @@ const AppNavigator = () => {
             <Stack.Screen
               name="AddField"
               component={AddFieldScreen}
-              options={{headerShown: true, title: 'Add Field'}}
+              options={{ headerShown: true, title: 'Add Field' }}
             />
             <Stack.Screen
               name="ScanHistory"
               component={ScanHistoryScreen}
-              options={{headerShown: true, title: 'Scan History'}}
+              options={{ headerShown: true, title: 'Scan History' }}
             />
             <Stack.Screen
               name="Dashboard"
               component={FarmerDashboardScreen}
-              options={{headerShown: true, title: 'Dashboard'}}
+              options={{ headerShown: true, title: 'Dashboard' }}
             />
             <Stack.Screen
               name="Advisories"
               component={AdvisoriesScreen}
-              options={{headerShown: true, title: 'Crop Advisories'}}
+              options={{ headerShown: true, title: 'Crop Advisories' }}
             />
             <Stack.Screen
               name="Rating"
               component={RatingScreen}
-              options={{headerShown: true, title: 'Rate Dealer'}}
+              options={{ headerShown: true, title: 'Rate Dealer' }}
+            />
+          </>
+        ) : !user.profileCompleted ? (
+          <>
+            <Stack.Screen
+              name="DealerOnboarding"
+              component={DealerOnboardingScreen}
+              options={{ headerShown: true, title: 'Dealer Setup' }}
             />
           </>
         ) : (
@@ -150,22 +159,22 @@ const AppNavigator = () => {
             <Stack.Screen
               name="AddWarehouse"
               component={AddWarehouseScreen}
-              options={{headerShown: true, title: 'Add Warehouse'}}
+              options={{ headerShown: true, title: 'Add Warehouse' }}
             />
             <Stack.Screen
               name="AddProduct"
               component={AddProductScreen}
-              options={{headerShown: true, title: 'Add Product'}}
+              options={{ headerShown: true, title: 'Add Product' }}
             />
             <Stack.Screen
               name="Dashboard"
               component={DealerDashboardScreen}
-              options={{headerShown: true, title: 'Dashboard'}}
+              options={{ headerShown: true, title: 'Dashboard' }}
             />
             <Stack.Screen
               name="Rating"
               component={RatingScreen}
-              options={{headerShown: true, title: 'Rate Farmer'}}
+              options={{ headerShown: true, title: 'Rate Farmer' }}
             />
           </>
         )}

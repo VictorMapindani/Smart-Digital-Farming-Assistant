@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext';
 import AppNavigator from './navigation/AppNavigator';
 import { diseaseDetectionService } from './services/diseaseDetectionService';
 import { initializeNotifications } from './services/notificationService';
+import { offlineSyncService } from './services/offlineSyncService';
 
 // Ignore specific warnings
 LogBox.ignoreLogs([
@@ -33,6 +34,13 @@ const App = () => {
 
     // Initialize notifications
     initializeNotifications().catch(console.error);
+
+    // Initialize offline sync
+    offlineSyncService.initialize().catch(console.error);
+
+    return () => {
+      offlineSyncService.cleanup();
+    };
   }, []);
 
   return (

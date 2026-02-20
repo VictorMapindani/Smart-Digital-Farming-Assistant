@@ -1,5 +1,5 @@
 import { auth, firestore } from '../config/firebase';
-import { User, UserType } from '../types';
+import { DealerProfile, User, UserType } from '../types';
 
 export const authService = {
   // Register new user
@@ -27,6 +27,7 @@ export const authService = {
         createdAt: new Date(),
         rating: 0,
         totalRatings: 0,
+        profileCompleted: userType === 'farmer',
       };
 
       await firestore().collection('users').doc(userId).set(userData);
@@ -37,6 +38,24 @@ export const authService = {
       };
     } catch (error: any) {
       throw new Error(error.message || 'Registration failed');
+    }
+  },
+
+  // Complete dealer profile onboarding
+  updateDealerProfile: async (
+    userId: string,
+    profile: DealerProfile,
+  ): Promise<void> => {
+    try {
+      await firestore()
+        .collection('users')
+        .doc(userId)
+        .update({
+          dealerProfile: profile,
+          profileCompleted: true,
+        });
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to update dealer profile');
     }
   },
 

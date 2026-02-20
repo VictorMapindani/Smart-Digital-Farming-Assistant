@@ -1,5 +1,15 @@
 export type UserType = 'farmer' | 'dealer';
 
+export interface DealerProfile {
+  businessName: string;
+  description: string;
+  location: {
+    latitude: number;
+    longitude: number;
+    address?: string;
+  };
+}
+
 export interface User {
   id: string;
   email: string;
@@ -10,6 +20,8 @@ export interface User {
   createdAt: Date;
   rating?: number;
   totalRatings?: number;
+  profileCompleted?: boolean;
+  dealerProfile?: DealerProfile;
 }
 
 export interface Field {

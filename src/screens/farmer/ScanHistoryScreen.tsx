@@ -1,9 +1,10 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, FlatList, Image, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Card, Text, Chip, FAB } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { scanService } from '../../services/scanService';
+import { offlineSyncService } from '../../services/offlineSyncService';
 import { DiseaseScan } from '../../types';
 import { format } from 'date-fns';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -12,6 +13,8 @@ const ScanHistoryScreen = () => {
   const { user } = useAuth();
   const [scans, setScans] = useState<DiseaseScan[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [syncingPending, setSyncingPending] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -23,8 +26,13 @@ const ScanHistoryScreen = () => {
     if (!user) return;
 
     try {
-      const scansData = await scanService.getScansByFarmer(user.id);
+      const [scansData, pendingCount] = await Promise.all([
+        scanService.getScansByFarmer(user.id),
+        offlineSyncService.getPendingScanCount(),
+      ]);
+
       setScans(scansData);
+      setPendingSyncCount(pendingCount);
     } catch (error) {
       console.error('Failed to load scans:', error);
     } finally {
@@ -62,6 +70,22 @@ const ScanHistoryScreen = () => {
     );
   };
 
+  const handleManualSync = async () => {
+    if (syncingPending) {
+      return;
+    }
+
+    setSyncingPending(true);
+    try {
+      await offlineSyncService.syncPendingScans();
+      await loadScans();
+    } catch (error) {
+      console.error('Failed manual sync:', error);
+    } finally {
+      setSyncingPending(false);
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -80,6 +104,26 @@ const ScanHistoryScreen = () => {
         renderItem={renderScan}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          pendingSyncCount > 0 ? (
+            <TouchableOpacity
+              style={styles.pendingBanner}
+              onPress={handleManualSync}
+              activeOpacity={0.8}
+              disabled={syncingPending}>
+              {syncingPending ? (
+                <ActivityIndicator size="small" color="#708090" />
+              ) : (
+                <Icon name="sync" size={18} color="#708090" />
+              )}
+              <Text variant="bodyMedium" style={styles.pendingText}>
+                {syncingPending
+                  ? 'Syncing pending scans...'
+                  : `${pendingSyncCount} scan${pendingSyncCount === 1 ? '' : 's'} waiting to sync • tap to sync now`}
+              </Text>
+            </TouchableOpacity>
+          ) : null
+        }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Icon name="camera-alt" size={64} color="#708090" />
@@ -114,6 +158,18 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: 15,
+  },
+  pendingBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    marginBottom: 12,
+    borderRadius: 8,
+    backgroundColor: '#E3E8EC',
+  },
+  pendingText: {
+    color: '#000',
   },
   card: {
     marginBottom: 15,
