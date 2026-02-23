@@ -4,21 +4,27 @@ import { Card, Text, Button, Chip, ActivityIndicator } from 'react-native-paper'
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { dealerService } from '../../services/dealerService';
 import { locationService } from '../../services/locationService';
+import { dealService } from '../../services/dealService';
+import { useAuth } from '../../context/AuthContext';
 import { Warehouse, Product } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 interface NearbyWarehouse extends Warehouse {
   distance: number;
   dealerName: string;
+  dealerRating: number;
+  dealerTotalRatings: number;
   products?: Product[];
 }
 
 const NearbyDealersScreen = () => {
   const navigation = useNavigation();
+  const { user } = useAuth();
   const [warehouses, setWarehouses] = useState<NearbyWarehouse[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [locationError, setLocationError] = useState('');
+  const [interactionDealerIds, setInteractionDealerIds] = useState<Set<string>>(new Set());
 
   useFocusEffect(
     useCallback(() => {
@@ -63,6 +69,7 @@ const NearbyDealersScreen = () => {
       );
 
       setWarehouses(warehousesWithProducts);
+      await loadInteractionMarkers();
     } catch (error: any) {
       setLocationError(error.message || 'Failed to load nearby dealers');
       Alert.alert('Error', error.message || 'Failed to load nearby dealers');
@@ -77,6 +84,38 @@ const NearbyDealersScreen = () => {
     loadNearbyDealers();
   };
 
+  const loadInteractionMarkers = async () => {
+    if (!user) {
+      setInteractionDealerIds(new Set());
+      return;
+    }
+
+    try {
+      const interactions = await dealService.getCompletedDealerInteractionsForFarmer(user.id);
+      setInteractionDealerIds(new Set(interactions.map(item => item.dealerId)));
+    } catch {
+      setInteractionDealerIds(new Set());
+    }
+  };
+
+  const handleMarkInteraction = async (item: NearbyWarehouse) => {
+    if (!user) {
+      return;
+    }
+
+    try {
+      await dealService.markCompletedInteraction(user.id, item.dealerId, item.id);
+      setInteractionDealerIds(prev => {
+        const next = new Set(prev);
+        next.add(item.dealerId);
+        return next;
+      });
+      Alert.alert('Success', 'Interaction marked. You can now rate this dealer from Scan History.');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to mark interaction');
+    }
+  };
+
   const renderWarehouse = ({ item }: { item: NearbyWarehouse }) => {
     return (
       <Card style={styles.card}>
@@ -86,6 +125,9 @@ const NearbyDealersScreen = () => {
               <Text variant="titleLarge" style={styles.titleText}>{item.name}</Text>
               <Text variant="bodyMedium" style={styles.dealerName}>
                 {item.dealerName}
+              </Text>
+              <Text variant="bodySmall" style={styles.ratingText}>
+                Dealer Rating: {item.dealerRating.toFixed(1)} / 5.0 ({item.dealerTotalRatings} ratings)
               </Text>
             </View>
             <Chip icon="map-marker" mode="outlined">
@@ -136,8 +178,18 @@ const NearbyDealersScreen = () => {
             onPress={() =>
               navigation.navigate('Rating' as never, { userId: item.dealerId } as never)
             }
+            disabled={!interactionDealerIds.has(item.dealerId)}
             style={styles.rateButton}>
-            Rate Dealer
+            {interactionDealerIds.has(item.dealerId) ? 'Rate Dealer' : 'Rate After Interaction'}
+          </Button>
+
+          <Button
+            mode={interactionDealerIds.has(item.dealerId) ? 'outlined' : 'contained-tonal'}
+            icon={interactionDealerIds.has(item.dealerId) ? 'check-circle' : 'handshake'}
+            onPress={() => handleMarkInteraction(item)}
+            disabled={interactionDealerIds.has(item.dealerId)}
+            style={styles.interactionButton}>
+            {interactionDealerIds.has(item.dealerId) ? 'Interaction Marked' : 'Mark Deal/Interaction'}
           </Button>
         </Card.Content>
       </Card>
@@ -243,6 +295,10 @@ const styles = StyleSheet.create({
     color: '#000',
     marginTop: 5,
   },
+  ratingText: {
+    color: '#000',
+    marginTop: 4,
+  },
   titleText: {
     color: '#000',
   },
@@ -291,6 +347,9 @@ const styles = StyleSheet.create({
   rateButton: {
     marginTop: 15,
     backgroundColor: '#4CAF50',
+  },
+  interactionButton: {
+    marginTop: 10,
   },
   emptyContainer: {
     alignItems: 'center',

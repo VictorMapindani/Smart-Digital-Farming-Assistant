@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StatusBar, Platform, LogBox } from 'react-native';
+import { StatusBar, Platform, LogBox, Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider as PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { AuthProvider } from './context/AuthContext';
@@ -15,6 +15,9 @@ LogBox.ignoreLogs([
   'Require cycle:',
 ]);
 
+// Hide on-screen warning/error overlays from LogBox.
+LogBox.ignoreAllLogs(true);
+
 const appTheme = {
   ...MD3LightTheme,
   colors: {
@@ -29,14 +32,31 @@ const appTheme = {
 
 const App = () => {
   useEffect(() => {
+    const globalErrorUtils = (global as any)?.ErrorUtils;
+    if (globalErrorUtils?.setGlobalHandler) {
+      globalErrorUtils.setGlobalHandler((error: any) => {
+        const message = error?.message || 'An unexpected error occurred.';
+        Alert.alert('Error', message);
+      });
+    }
+
+    const showStartupError = (message: string) => {
+      Alert.alert('Error', message);
+    };
+
     // Initialize disease detection service when app starts
-    diseaseDetectionService.initialize().catch(console.error);
+    diseaseDetectionService
+      .initialize()
+      .catch((error: any) => showStartupError(error?.message || 'Failed to initialize disease detection.'));
 
     // Initialize notifications
-    initializeNotifications().catch(console.error);
+    initializeNotifications()
+      .catch((error: any) => showStartupError(error?.message || 'Failed to initialize notifications.'));
 
     // Initialize offline sync
-    offlineSyncService.initialize().catch(console.error);
+    offlineSyncService
+      .initialize()
+      .catch((error: any) => showStartupError(error?.message || 'Failed to initialize offline sync.'));
 
     return () => {
       offlineSyncService.cleanup();

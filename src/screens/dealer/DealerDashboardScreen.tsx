@@ -1,18 +1,44 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { Card, Text } from 'react-native-paper';
-import { useFocusEffect } from '@react-navigation/native';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { Card, Text, Button } from 'react-native-paper';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { dealerService } from '../../services/dealerService';
 import { ratingService } from '../../services/ratingService';
+import { dealService } from '../../services/dealService';
+import { firestore } from '../../config/firebase';
 import { Warehouse, Product, Rating } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
+type RatingWithFarmer = Rating & {
+  fromUserName: string;
+  fromUserRating: number;
+  fromUserTotalRatings: number;
+};
+
+type FarmerInteraction = {
+  farmerId: string;
+  farmerName: string;
+  farmerRating: number;
+  farmerTotalRatings: number;
+  createdAt: Date;
+};
+
+type FarmerOption = {
+  id: string;
+  name: string;
+  rating: number;
+  totalRatings: number;
+};
+
 const DealerDashboardScreen = () => {
+  const navigation = useNavigation();
   const { user } = useAuth();
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [ratings, setRatings] = useState<Rating[]>([]);
+  const [ratings, setRatings] = useState<RatingWithFarmer[]>([]);
+  const [farmerInteractions, setFarmerInteractions] = useState<FarmerInteraction[]>([]);
+  const [farmerOptions, setFarmerOptions] = useState<FarmerOption[]>([]);
   const [loading, setLoading] = useState(true);
 
   useFocusEffect(
@@ -25,20 +51,82 @@ const DealerDashboardScreen = () => {
     if (!user) return;
 
     try {
-      const [warehousesData, productsData, ratingsData] = await Promise.all([
+      const [warehousesData, productsData, ratingsData, interactionsData, farmersData] = await Promise.all([
         dealerService.getWarehousesByDealer(user.id),
         dealerService.getProductsByDealer(user.id),
         ratingService.getRatingsForUser(user.id),
+        dealService.getCompletedFarmerInteractionsForDealer(user.id),
+        dealService.getFarmersForInteractionSelection(),
       ]);
+
+      const fromUserIds = Array.from(new Set(ratingsData.map(item => item.fromUserId)));
+      const usersSnapshot = await Promise.all(
+        fromUserIds.map(fromUserId => firestore().collection('users').doc(fromUserId).get()),
+      );
+
+      const usersMap = new Map(
+        usersSnapshot.map(snapshot => {
+          const userData = snapshot.data();
+          return [
+            snapshot.id,
+            {
+              name: userData?.name || 'Farmer',
+              rating: Number(userData?.rating || 0),
+              totalRatings: Number(userData?.totalRatings || 0),
+            },
+          ];
+        }),
+      );
+
+      const ratingsWithFarmer: RatingWithFarmer[] = ratingsData.map(item => {
+        const fromUser = usersMap.get(item.fromUserId);
+        return {
+          ...item,
+          fromUserName: fromUser?.name || 'Farmer',
+          fromUserRating: fromUser?.rating || 0,
+          fromUserTotalRatings: fromUser?.totalRatings || 0,
+        };
+      });
 
       setWarehouses(warehousesData);
       setProducts(productsData);
-      setRatings(ratingsData);
+      setRatings(ratingsWithFarmer);
+      setFarmerInteractions(interactionsData);
+      setFarmerOptions(farmersData);
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleMarkInteraction = () => {
+    if (!user) {
+      return;
+    }
+
+    if (farmerOptions.length === 0) {
+      Alert.alert('No Farmers Found', 'No farmers are available to mark interactions yet.');
+      return;
+    }
+
+    const buttons = farmerOptions.slice(0, 6).map(farmer => ({
+      text: `${farmer.name} (${farmer.rating.toFixed(1)})`,
+      onPress: async () => {
+        try {
+          await dealService.markCompletedInteraction(farmer.id, user.id);
+          Alert.alert('Success', 'Interaction marked successfully. You can now rate this farmer.');
+          await loadDashboardData();
+        } catch (error: any) {
+          Alert.alert('Error', error.message || 'Failed to mark interaction');
+        }
+      },
+    }));
+
+    Alert.alert('Mark Interaction', 'Select a farmer:', [
+      ...buttons,
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   };
 
   const inStockProducts = products.filter(p => p.inStock).length;
@@ -126,6 +214,12 @@ const DealerDashboardScreen = () => {
               </Text>
               {ratings.slice(0, 3).map(rating => (
                 <View key={rating.id} style={styles.ratingItem}>
+                  <Text variant="bodyMedium" style={styles.raterName}>
+                    {rating.fromUserName}
+                  </Text>
+                  <Text variant="bodySmall" style={styles.raterScore}>
+                    Farmer Rating: {rating.fromUserRating.toFixed(1)} / 5.0 ({rating.fromUserTotalRatings})
+                  </Text>
                   <View style={styles.ratingHeader}>
                     <Text variant="bodyLarge" style={styles.bodyText}>
                       {'⭐'.repeat(rating.rating)}
@@ -139,11 +233,62 @@ const DealerDashboardScreen = () => {
                       {rating.comment}
                     </Text>
                   )}
+                  <Button
+                    mode="outlined"
+                    icon="star"
+                    onPress={() =>
+                      navigation.navigate('Rating' as never, { userId: rating.fromUserId } as never)
+                    }
+                    style={styles.rateBackButton}>
+                    Rate Farmer
+                  </Button>
                 </View>
               ))}
             </Card.Content>
           </Card>
         )}
+
+        <Card style={styles.card}>
+          <Card.Content>
+            <View style={styles.interactionHeader}>
+              <Text variant="titleLarge" style={styles.cardTitle}>
+                Farmer Interactions
+              </Text>
+              <Button mode="contained" icon="handshake" onPress={handleMarkInteraction}>
+                Mark Interaction
+              </Button>
+            </View>
+
+            {farmerInteractions.length === 0 ? (
+              <Text variant="bodySmall" style={styles.ratingNote}>
+                No interactions marked yet.
+              </Text>
+            ) : (
+              farmerInteractions.slice(0, 3).map(item => (
+                <View key={item.farmerId} style={styles.ratingItem}>
+                  <Text variant="bodyMedium" style={styles.raterName}>
+                    {item.farmerName}
+                  </Text>
+                  <Text variant="bodySmall" style={styles.raterScore}>
+                    Farmer Rating: {item.farmerRating.toFixed(1)} / 5.0 ({item.farmerTotalRatings})
+                  </Text>
+                  <Text variant="bodySmall" style={styles.ratingDate}>
+                    Interaction: {new Date(item.createdAt).toLocaleDateString()}
+                  </Text>
+                  <Button
+                    mode="outlined"
+                    icon="star"
+                    onPress={() =>
+                      navigation.navigate('Rating' as never, { userId: item.farmerId } as never)
+                    }
+                    style={styles.rateBackButton}>
+                    Rate Farmer
+                  </Button>
+                </View>
+              ))
+            )}
+          </Card.Content>
+        </Card>
       </View>
     </ScrollView>
   );
@@ -225,6 +370,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 5,
   },
+  raterName: {
+    color: '#000',
+    fontWeight: '600',
+    marginBottom: 3,
+  },
+  raterScore: {
+    color: '#000',
+    marginBottom: 8,
+  },
   ratingDate: {
     color: '#000',
   },
@@ -232,6 +386,15 @@ const styles = StyleSheet.create({
     color: '#000',
     marginTop: 5,
     lineHeight: 18,
+  },
+  rateBackButton: {
+    marginTop: 10,
+  },
+  interactionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
   },
 });
 

@@ -1,17 +1,26 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { Card, Text, Chip, FAB } from 'react-native-paper';
-import { useFocusEffect } from '@react-navigation/native';
+import { View, StyleSheet, FlatList, Image, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import { Card, Text, Chip, FAB, Button } from 'react-native-paper';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { scanService } from '../../services/scanService';
 import { offlineSyncService } from '../../services/offlineSyncService';
+import { dealService } from '../../services/dealService';
 import { DiseaseScan } from '../../types';
 import { format } from 'date-fns';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
+type FarmerInteraction = {
+  dealerId: string;
+  dealerName: string;
+  createdAt: Date;
+};
+
 const ScanHistoryScreen = () => {
+  const navigation = useNavigation();
   const { user } = useAuth();
   const [scans, setScans] = useState<DiseaseScan[]>([]);
+  const [interactions, setInteractions] = useState<FarmerInteraction[]>([]);
   const [loading, setLoading] = useState(true);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [syncingPending, setSyncingPending] = useState(false);
@@ -26,18 +35,42 @@ const ScanHistoryScreen = () => {
     if (!user) return;
 
     try {
-      const [scansData, pendingCount] = await Promise.all([
+      const [scansData, pendingCount, interactionsData] = await Promise.all([
         scanService.getScansByFarmer(user.id),
         offlineSyncService.getPendingScanCount(),
+        dealService.getCompletedDealerInteractionsForFarmer(user.id),
       ]);
 
       setScans(scansData);
       setPendingSyncCount(pendingCount);
+      setInteractions(interactionsData);
     } catch (error) {
       console.error('Failed to load scans:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRateDealerFromHistory = () => {
+    if (interactions.length === 0) {
+      Alert.alert('No Interaction Marked', 'Mark a completed deal/interaction with a dealer first.');
+      return;
+    }
+
+    if (interactions.length === 1) {
+      navigation.navigate('Rating' as never, { userId: interactions[0].dealerId } as never);
+      return;
+    }
+
+    const buttons = interactions.slice(0, 5).map(item => ({
+      text: item.dealerName,
+      onPress: () => navigation.navigate('Rating' as never, { userId: item.dealerId } as never),
+    }));
+
+    Alert.alert('Choose Dealer', 'Select a dealer to rate:', [
+      ...buttons,
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   };
 
   const renderScan = ({ item }: { item: DiseaseScan }) => {
@@ -65,6 +98,19 @@ const ScanHistoryScreen = () => {
           <Text variant="bodyMedium" style={styles.advice}>
             {item.advice}
           </Text>
+          {interactions.length > 0 ? (
+            <Button
+              mode="outlined"
+              icon="star"
+              onPress={handleRateDealerFromHistory}
+              style={styles.rateDealerButton}>
+              Rate Dealer
+            </Button>
+          ) : (
+            <Text variant="bodySmall" style={styles.interactionHint}>
+              Mark a completed dealer interaction first to rate from history.
+            </Text>
+          )}
         </Card.Content>
       </Card>
     );
@@ -208,6 +254,13 @@ const styles = StyleSheet.create({
   },
   advice: {
     lineHeight: 20,
+    color: '#000',
+  },
+  rateDealerButton: {
+    marginTop: 12,
+  },
+  interactionHint: {
+    marginTop: 10,
     color: '#000',
   },
   emptyContainer: {

@@ -48,7 +48,7 @@ export const dealerService = {
     userLat: number,
     userLon: number,
     radiusKm: number = 50,
-  ): Promise<Array<Warehouse & { distance: number; dealerName: string }>> => {
+  ): Promise<Array<Warehouse & { distance: number; dealerName: string; dealerRating: number; dealerTotalRatings: number }>> => {
     try {
       // Get all warehouses
       const snapshot = await firestore().collection('warehouses').get();
@@ -75,11 +75,15 @@ export const dealerService = {
             .doc(warehouse.dealerId)
             .get();
           const dealerName = dealerDoc.data()?.name || 'Unknown';
+          const dealerRating = Number(dealerDoc.data()?.rating || 0);
+          const dealerTotalRatings = Number(dealerDoc.data()?.totalRatings || 0);
 
           return {
             ...warehouse,
             distance,
             dealerName,
+            dealerRating,
+            dealerTotalRatings,
           };
         }),
       );

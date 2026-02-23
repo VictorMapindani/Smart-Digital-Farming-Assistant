@@ -158,12 +158,7 @@ export const diseaseDetectionService = {
                 });
 
                 if (!leafValidation.isPotatoLeaf) {
-                    const reason = leafValidation.reason
-                        ? ` ${leafValidation.reason}`
-                        : '';
-                    throw new Error(
-                        `This image is not a potato leaf. Please upload a clear potato leaf image before running detection.${reason}`,
-                    );
+                    throw new Error('This is not a potato image. Upload a clear potato image.');
                 }
             } catch (validationError: any) {
                 const message = String(validationError?.message || '');

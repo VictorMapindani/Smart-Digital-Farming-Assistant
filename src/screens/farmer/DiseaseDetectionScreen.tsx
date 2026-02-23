@@ -70,7 +70,21 @@ const DiseaseDetectionScreen = () => {
       const detectionResult = await diseaseDetectionService.detectDisease(imageUri);
       setResult(detectionResult);
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to detect disease');
+      Alert.alert(
+        'Detection Failed',
+        error.message || 'Failed to detect disease',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Reupload Image',
+            onPress: () => {
+              setImageUri(null);
+              setResult(null);
+              handleImagePicker();
+            },
+          },
+        ],
+      );
     } finally {
       setDetecting(false);
     }
