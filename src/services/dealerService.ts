@@ -60,11 +60,13 @@ export const dealerService = {
       })) as Warehouse[];
 
       // Calculate distances and filter
+      // TEMP: Use Chiredzi for farmer location
+      const chiredzi = { latitude: -17.9938, longitude: 31.0487 };
       const nearbyWarehouses = await Promise.all(
         warehouses.map(async warehouse => {
           const distance = locationService.calculateDistance(
-            userLat,
-            userLon,
+            chiredzi.latitude,
+            chiredzi.longitude,
             warehouse.location.latitude,
             warehouse.location.longitude,
           );

@@ -1,5 +1,6 @@
 import { auth, firestore } from '../config/firebase';
 import { DealerProfile, User, UserType } from '../types';
+import { ZIMBABWE_DISTRICT_COORDS } from '../constants/districtCoords';
 
 export const authService = {
   // Register new user
@@ -20,12 +21,27 @@ export const authService = {
       const userId = userCredential.user.uid;
 
       // Create user document in Firestore
+      // Find district coordinates
+      let location = undefined;
+      if (district) {
+        const match = ZIMBABWE_DISTRICT_COORDS.find(d => d.name === district);
+        if (match) {
+          location = {
+            latitude: match.latitude,
+            longitude: match.longitude,
+            address: district,
+            district,
+          };
+        }
+      }
+
       const userData: Omit<User, 'id'> = {
         email,
         name,
         userType,
         ...(phone && { phone }),
         ...(district && { district }),
+        ...(location && { location }),
         createdAt: new Date(),
         rating: 0,
         totalRatings: 0,

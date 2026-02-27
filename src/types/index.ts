@@ -17,6 +17,12 @@ export interface User {
   userType: UserType;
   phone?: string;
   district?: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+    address: string;
+    district: string;
+  };
   avatar?: string;
   createdAt: Date;
   rating?: number;

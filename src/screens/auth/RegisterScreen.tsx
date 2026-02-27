@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ZIMBABWE_DISTRICTS } from '../../constants/districts';
+import { ZIMBABWE_DISTRICT_COORDS } from '../../constants/districtCoords';
 import {
   View,
   StyleSheet,
@@ -93,8 +93,8 @@ const RegisterScreen = () => {
               style={{ color: '#000', backgroundColor: '#fff' }}
             >
               <Picker.Item label="Select a district..." value="" />
-              {ZIMBABWE_DISTRICTS.map((d) => (
-                <Picker.Item key={d} label={d} value={d} />
+              {ZIMBABWE_DISTRICT_COORDS.map((d) => (
+                <Picker.Item key={d.name} label={d.name} value={d.name} />
               ))}
             </Picker>
           </View>
