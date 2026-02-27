@@ -108,7 +108,7 @@ const RatingScreen = () => {
         </View>
 
         <TextInput
-          label="Comment (Optional)"
+          label="Comment (Mantatory)"
           value={comment}
           onChangeText={setComment}
           mode="outlined"
