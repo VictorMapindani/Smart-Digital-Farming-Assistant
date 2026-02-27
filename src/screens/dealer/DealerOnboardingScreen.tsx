@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text, TextInput } from 'react-native-paper';
 import { useAuth } from '../../context/AuthContext';
 import { locationService } from '../../services/locationService';
+import { getClosestDistrict } from '../../constants/districtCoords';
 import { authService } from '../../services/authService';
 
 const DealerOnboardingScreen = () => {
@@ -22,7 +23,8 @@ const DealerOnboardingScreen = () => {
             }
 
             const location = await locationService.getCurrentLocation();
-            const addressText = `Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)}`;
+            const district = getClosestDistrict(location.latitude, location.longitude);
+            const addressText = `${district} (Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)})`;
             setAddress(addressText);
         } catch (error: any) {
             Alert.alert('Error', error.message || 'Failed to get location');
@@ -50,6 +52,7 @@ const DealerOnboardingScreen = () => {
 
             const location = await locationService.getCurrentLocation();
 
+            const district = getClosestDistrict(location.latitude, location.longitude);
             await authService.updateDealerProfile(user.id, {
                 businessName,
                 description,
@@ -57,6 +60,7 @@ const DealerOnboardingScreen = () => {
                     latitude: location.latitude,
                     longitude: location.longitude,
                     address: address || undefined,
+                    district,
                 },
             });
 

@@ -9,6 +9,7 @@ export const authService = {
     name: string,
     userType: UserType,
     phone?: string,
+    district?: string,
   ): Promise<User> => {
     try {
       // Create auth user
@@ -24,6 +25,7 @@ export const authService = {
         name,
         userType,
         ...(phone && { phone }),
+        ...(district && { district }),
         createdAt: new Date(),
         rating: 0,
         totalRatings: 0,

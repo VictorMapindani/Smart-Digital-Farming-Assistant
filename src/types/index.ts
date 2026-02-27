@@ -16,6 +16,7 @@ export interface User {
   name: string;
   userType: UserType;
   phone?: string;
+  district?: string;
   avatar?: string;
   createdAt: Date;
   rating?: number;

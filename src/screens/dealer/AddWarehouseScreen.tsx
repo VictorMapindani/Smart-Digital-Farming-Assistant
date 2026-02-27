@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { dealerService } from '../../services/dealerService';
 import { locationService } from '../../services/locationService';
+import { getClosestDistrict } from '../../constants/districtCoords';
 import { Warehouse } from '../../types';
 
 const AddWarehouseScreen = () => {
@@ -25,10 +26,10 @@ const AddWarehouseScreen = () => {
       }
 
       const location = await locationService.getCurrentLocation();
-      // Auto-fill address with coordinates
-      const addressText = `Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)}`;
+      const district = getClosestDistrict(location.latitude, location.longitude);
+      const addressText = `${district} (Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)})`;
       setAddress(addressText);
-      Alert.alert('Location Retrieved', `Location coordinates auto-filled in address field`);
+      Alert.alert('Location Retrieved', `District: ${district} auto-filled in address field`);
     } catch (error: any) {
       Alert.alert('Error', error.message);
     } finally {

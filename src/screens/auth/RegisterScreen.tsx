@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ZIMBABWE_DISTRICTS } from '../../constants/districts';
 import {
   View,
   StyleSheet,
@@ -18,14 +19,15 @@ const RegisterScreen = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [phone, setPhone] = useState('');
   const [userType, setUserType] = useState<UserType>('farmer');
+  const [district, setDistrict] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { register } = useAuth();
   const navigation = useNavigation();
 
   const handleRegister = async () => {
-    if (!name || !email || !password || !confirmPassword) {
-      setError('Please fill in all required fields');
+    if (!name || !email || !password || !confirmPassword || !district) {
+      setError('Please fill in all required fields, including district');
       return;
     }
 
@@ -43,7 +45,7 @@ const RegisterScreen = () => {
     setError('');
 
     try {
-      await register(email, password, name, userType, phone || undefined);
+      await register(email, password, name, userType, phone || undefined, district);
     } catch (err: any) {
       setError(err.message || 'Registration failed');
     } finally {
@@ -71,6 +73,7 @@ const RegisterScreen = () => {
             style={styles.segmentedButtons}
           />
 
+
           <TextInput
             label="Full Name"
             value={name}
@@ -79,6 +82,28 @@ const RegisterScreen = () => {
             textColor="#000"
             style={styles.input}
           />
+
+          {/* Zimbabwe District Dropdown */}
+          <Text style={{ marginTop: 10, marginBottom: 4 }}>District (Zimbabwe)</Text>
+          <View style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, marginBottom: 12 }}>
+            <ScrollView style={{ maxHeight: 150 }}>
+              {ZIMBABWE_DISTRICTS.map((d) => (
+                <Button
+                  key={d}
+                  mode={district === d ? 'contained' : 'text'}
+                  onPress={() => setDistrict(d)}
+                  style={{ justifyContent: 'flex-start', backgroundColor: district === d ? '#e0e0e0' : undefined }}
+                  labelStyle={{ color: '#000', textAlign: 'left' }}
+                  contentStyle={{ justifyContent: 'flex-start' }}
+                >
+                  {d}
+                </Button>
+              ))}
+            </ScrollView>
+          </View>
+          {district ? (
+            <Text style={{ color: 'green', marginBottom: 8 }}>Selected: {district}</Text>
+          ) : null}
 
           <TextInput
             label="Email"

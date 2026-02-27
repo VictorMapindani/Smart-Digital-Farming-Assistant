@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { fieldService } from '../../services/fieldService';
 import { locationService } from '../../services/locationService';
+import { getClosestDistrict } from '../../constants/districtCoords';
 import { Field } from '../../types';
 import { POTATO_VARIETIES } from '../../constants/potatoVarieties';
 
@@ -29,10 +30,10 @@ const AddFieldScreen = () => {
       }
 
       const location = await locationService.getCurrentLocation();
-      // Auto-fill address with coordinates
-      const addressText = `Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)}`;
+      const district = getClosestDistrict(location.latitude, location.longitude);
+      const addressText = `${district} (Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)})`;
       setAddress(addressText);
-      Alert.alert('Location Retrieved', `Location coordinates auto-filled in address field`);
+      Alert.alert('Location Retrieved', `District: ${district} auto-filled in address field`);
     } catch (error: any) {
       Alert.alert('Error', error.message);
     } finally {

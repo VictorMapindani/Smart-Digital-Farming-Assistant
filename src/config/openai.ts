@@ -1,7 +1,7 @@
 export const OPENAI_CONFIG = {
     apiKey: '',
-    baseUrl: 'https://openrouter.ai/api/v1',
-    model: 'openai/gpt-4o-mini',
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o',
     timeoutMs: 15000,
     appName: 'AgriSphere',
     appUrl: 'https://agrisphere.local',
@@ -17,10 +17,7 @@ export const getAIRequestHeaders = (apiKey: string): Record<string, string> => {
         Authorization: `Bearer ${apiKey}`,
     };
 
-    if (OPENAI_CONFIG.baseUrl.includes('openrouter.ai')) {
-        headers['HTTP-Referer'] = OPENAI_CONFIG.appUrl;
-        headers['X-Title'] = OPENAI_CONFIG.appName;
-    }
+    // No extra headers for OpenAI
 
     return headers;
 };
