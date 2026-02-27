@@ -8,6 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { TextInput, Button, Text, Snackbar, SegmentedButtons } from 'react-native-paper';
+import { Picker } from '@react-native-picker/picker';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigation } from '@react-navigation/native';
 import { UserType } from '../../types';
@@ -86,24 +87,17 @@ const RegisterScreen = () => {
           {/* Zimbabwe District Dropdown */}
           <Text style={{ marginTop: 10, marginBottom: 4 }}>District (Zimbabwe)</Text>
           <View style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, marginBottom: 12 }}>
-            <ScrollView style={{ maxHeight: 150 }}>
+            <Picker
+              selectedValue={district}
+              onValueChange={setDistrict}
+              style={{ color: '#000', backgroundColor: '#fff' }}
+            >
+              <Picker.Item label="Select a district..." value="" />
               {ZIMBABWE_DISTRICTS.map((d) => (
-                <Button
-                  key={d}
-                  mode={district === d ? 'contained' : 'text'}
-                  onPress={() => setDistrict(d)}
-                  style={{ justifyContent: 'flex-start', backgroundColor: district === d ? '#e0e0e0' : undefined }}
-                  labelStyle={{ color: '#000', textAlign: 'left' }}
-                  contentStyle={{ justifyContent: 'flex-start' }}
-                >
-                  {d}
-                </Button>
+                <Picker.Item key={d} label={d} value={d} />
               ))}
-            </ScrollView>
+            </Picker>
           </View>
-          {district ? (
-            <Text style={{ color: 'green', marginBottom: 8 }}>Selected: {district}</Text>
-          ) : null}
 
           <TextInput
             label="Email"
