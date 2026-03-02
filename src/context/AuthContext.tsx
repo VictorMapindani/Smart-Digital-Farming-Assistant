@@ -13,6 +13,7 @@ interface AuthContextType {
     name: string,
     userType: 'farmer' | 'dealer',
     phone?: string,
+    district?: string,
   ) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -57,6 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     name: string,
     userType: 'farmer' | 'dealer',
     phone?: string,
+    district?: string,
   ) => {
     const userData = await authService.register(
       email,
@@ -64,6 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       name,
       userType,
       phone,
+      district,
     );
     setUser(userData);
   };

@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import { TextInput, Button, Text } from 'react-native-paper';
+import { Picker } from '@react-native-picker/picker';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { dealerService } from '../../services/dealerService';
 import { locationService } from '../../services/locationService';
-import { getClosestDistrict } from '../../constants/districtCoords';
+import { getClosestDistrict, ZIMBABWE_DISTRICT_COORDS } from '../../constants/districtCoords';
 import { Warehouse } from '../../types';
 
 const AddWarehouseScreen = () => {
   const navigation = useNavigation();
   const { user } = useAuth();
   const [name, setName] = useState('');
-  const [address, setAddress] = useState('');
+  const [district, setDistrict] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [gettingLocation, setGettingLocation] = useState(false);
@@ -26,10 +27,9 @@ const AddWarehouseScreen = () => {
       }
 
       const location = await locationService.getCurrentLocation();
-      const district = getClosestDistrict(location.latitude, location.longitude);
-      const addressText = `${district} (Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)})`;
-      setAddress(addressText);
-      Alert.alert('Location Retrieved', `District: ${district} auto-filled in address field`);
+      const nearestDistrict = getClosestDistrict(location.latitude, location.longitude);
+      setDistrict(nearestDistrict);
+      Alert.alert('Location Retrieved', `District: ${nearestDistrict} selected`);
     } catch (error: any) {
       Alert.alert('Error', error.message);
     } finally {
@@ -38,7 +38,7 @@ const AddWarehouseScreen = () => {
   };
 
   const handleSave = async () => {
-    if (!name || !address) {
+    if (!name || !district) {
       Alert.alert('Error', 'Please fill in all required fields');
       return;
     }
@@ -47,20 +47,20 @@ const AddWarehouseScreen = () => {
 
     setLoading(true);
     try {
-      const hasPermission = await locationService.requestPermissions();
-      if (!hasPermission) {
-        console.warn('Location permission denied, using default location');
-      }
+      const districtCoord = ZIMBABWE_DISTRICT_COORDS.find(d => d.name === district);
 
-      const location = await locationService.getCurrentLocation();
+      if (!districtCoord) {
+        Alert.alert('Error', 'Invalid district selected');
+        return;
+      }
 
       const warehouseData: Omit<Warehouse, 'id' | 'createdAt'> = {
         dealerId: user.id,
         name,
         location: {
-          latitude: location.latitude,
-          longitude: location.longitude,
-          address,
+          latitude: districtCoord.latitude,
+          longitude: districtCoord.longitude,
+          address: district,
         },
         phone: phone || undefined,
       };
@@ -88,16 +88,19 @@ const AddWarehouseScreen = () => {
           style={styles.input}
         />
 
-        <TextInput
-          label="Address *"
-          value={address}
-          onChangeText={setAddress}
-          mode="outlined"
-          multiline
-          numberOfLines={3}
-          textColor="#000"
-          style={styles.input}
-        />
+        <Text style={styles.districtLabel}>District *</Text>
+        <View style={styles.pickerContainer}>
+          <Picker
+            selectedValue={district}
+            onValueChange={setDistrict}
+            style={styles.picker}
+          >
+            <Picker.Item label="Select a district..." value="" />
+            {ZIMBABWE_DISTRICT_COORDS.map(d => (
+              <Picker.Item key={d.name} label={d.name} value={d.name} />
+            ))}
+          </Picker>
+        </View>
 
         <TextInput
           label="Phone"
@@ -143,6 +146,20 @@ const styles = StyleSheet.create({
   input: {
     marginBottom: 15,
     backgroundColor: 'white',
+  },
+  districtLabel: {
+    marginBottom: 6,
+    color: '#000',
+  },
+  pickerContainer: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 4,
+    backgroundColor: '#fff',
+    marginBottom: 15,
+  },
+  picker: {
+    color: '#000',
   },
   locationButton: {
     marginTop: 10,

@@ -59,14 +59,12 @@ export const dealerService = {
         createdAt: doc.data().createdAt?.toDate() || new Date(),
       })) as Warehouse[];
 
-      // Calculate distances and filter
-      // TEMP: Use Chiredzi for farmer location
-      const chiredzi = { latitude: -17.9938, longitude: 31.0487 };
+      // Calculate distances and filter using farmer's actual location
       const nearbyWarehouses = await Promise.all(
         warehouses.map(async warehouse => {
           const distance = locationService.calculateDistance(
-            chiredzi.latitude,
-            chiredzi.longitude,
+            userLat,
+            userLon,
             warehouse.location.latitude,
             warehouse.location.longitude,
           );

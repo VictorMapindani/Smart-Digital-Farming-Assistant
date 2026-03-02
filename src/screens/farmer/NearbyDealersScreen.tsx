@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, FlatList, RefreshControl, Alert } from 'react-native';
+import { View, StyleSheet, FlatList, RefreshControl, Alert, ScrollView } from 'react-native';
 import { Card, Text, Button, Chip, ActivityIndicator } from 'react-native-paper';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { dealerService } from '../../services/dealerService';
@@ -25,6 +25,7 @@ const NearbyDealersScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [interactionDealerIds, setInteractionDealerIds] = useState<Set<string>>(new Set());
+  const [searchRadius, setSearchRadius] = useState(50); // Default 50km
 
   useFocusEffect(
     useCallback(() => {
@@ -37,21 +38,28 @@ const NearbyDealersScreen = () => {
     setLocationError('');
 
     try {
-      // Request location permission
-      const hasPermission = await locationService.requestPermissions();
-      if (!hasPermission) {
-        // Even without permission, try to get location (may use default)
-        console.warn('Location permission denied, using default location');
+      // Use farmer's saved location from profile if available, otherwise try GPS
+      let location;
+      if (user?.location) {
+        // Use farmer's saved district location (from registration)
+        location = {
+          latitude: user.location.latitude,
+          longitude: user.location.longitude,
+        };
+      } else {
+        // Request location permission and try to get GPS location
+        const hasPermission = await locationService.requestPermissions();
+        if (!hasPermission) {
+          console.warn('Location permission denied, using stored location or default');
+        }
+        location = await locationService.getCurrentLocation();
       }
-
-      // Get current location (will return default if fails)
-      const location = await locationService.getCurrentLocation();
 
       // Find nearby dealers
       const nearbyWarehouses = await dealerService.findNearbyDealers(
         location.latitude,
         location.longitude,
-        50, // 50km radius
+        searchRadius,
       );
 
       // Load products for each warehouse
@@ -226,6 +234,38 @@ const NearbyDealersScreen = () => {
 
   return (
     <View style={styles.container}>
+      <View style={styles.radiusFilterContainer}>
+        <View style={styles.radiusHeader}>
+          <Icon name="location-searching" size={20} color="#4CAF50" />
+          <Text variant="bodyMedium" style={styles.radiusLabel}>
+            Search Radius: {searchRadius} km
+          </Text>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.radiusChipsContainer}
+        >
+          {[10, 50, 100, 150, 200, 250, 300].map(radius => (
+            <Chip
+              key={radius}
+              selected={searchRadius === radius}
+              mode={searchRadius === radius ? 'flat' : 'outlined'}
+              onPress={() => {
+                setSearchRadius(radius);
+                loadNearbyDealers();
+              }}
+              style={[
+                styles.radiusChip,
+                searchRadius === radius && styles.radiusChipSelected,
+              ]}
+              textStyle={styles.radiusChipText}
+            >
+              {radius} km
+            </Chip>
+          ))}
+        </ScrollView>
+      </View>
       <FlatList
         data={warehouses}
         renderItem={renderWarehouse}
@@ -254,6 +294,37 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  radiusFilterContainer: {
+    backgroundColor: 'white',
+    paddingHorizontal: 15,
+    paddingTop: 15,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  radiusHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  radiusLabel: {
+    color: '#000',
+    marginLeft: 8,
+    fontWeight: '600',
+  },
+  radiusChipsContainer: {
+    flexDirection: 'row',
+  },
+  radiusChip: {
+    marginRight: 8,
+    backgroundColor: '#f5f5f5',
+  },
+  radiusChipSelected: {
+    backgroundColor: '#4CAF50',
+  },
+  radiusChipText: {
+    fontSize: 12,
   },
   centerContainer: {
     flex: 1,

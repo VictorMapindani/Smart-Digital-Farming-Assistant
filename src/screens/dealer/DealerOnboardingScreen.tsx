@@ -2,35 +2,31 @@ import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text, TextInput } from 'react-native-paper';
 import { useAuth } from '../../context/AuthContext';
-import { locationService } from '../../services/locationService';
-import { getClosestDistrict } from '../../constants/districtCoords';
 import { authService } from '../../services/authService';
 
 const DealerOnboardingScreen = () => {
     const { user, refreshUser } = useAuth();
     const [businessName, setBusinessName] = useState('');
     const [description, setDescription] = useState('');
-    const [address, setAddress] = useState('');
     const [loading, setLoading] = useState(false);
-    const [gettingLocation, setGettingLocation] = useState(false);
 
-    const handleGetLocation = async () => {
-        setGettingLocation(true);
-        try {
-            const hasPermission = await locationService.requestPermissions();
-            if (!hasPermission) {
-                console.warn('Location permission denied');
-            }
-
-            const location = await locationService.getCurrentLocation();
-            const district = getClosestDistrict(location.latitude, location.longitude);
-            const addressText = `${district} (Lat: ${location.latitude.toFixed(4)}, Lon: ${location.longitude.toFixed(4)})`;
-            setAddress(addressText);
-        } catch (error: any) {
-            Alert.alert('Error', error.message || 'Failed to get location');
-        } finally {
-            setGettingLocation(false);
+    const getLocationData = () => {
+        // Use location from registration if available
+        if (user?.location) {
+            return {
+                latitude: user.location.latitude,
+                longitude: user.location.longitude,
+                address: user.location.address,
+                district: user.location.district,
+            };
         }
+        // Fallback - shouldn't happen as location is set during registration
+        return {
+            latitude: 0,
+            longitude: 0,
+            address: '',
+            district: '',
+        };
     };
 
     const handleComplete = async () => {
@@ -45,22 +41,15 @@ const DealerOnboardingScreen = () => {
 
         setLoading(true);
         try {
-            const hasPermission = await locationService.requestPermissions();
-            if (!hasPermission) {
-                console.warn('Location permission denied, using fallback location');
-            }
+            const locationData = getLocationData();
 
-            const location = await locationService.getCurrentLocation();
-
-            const district = getClosestDistrict(location.latitude, location.longitude);
             await authService.updateDealerProfile(user.id, {
                 businessName,
                 description,
                 location: {
-                    latitude: location.latitude,
-                    longitude: location.longitude,
-                    address: address || undefined,
-                    district,
+                    latitude: locationData.latitude,
+                    longitude: locationData.longitude,
+                    address: locationData.address || undefined,
                 },
             });
 
@@ -103,26 +92,9 @@ const DealerOnboardingScreen = () => {
                     style={styles.input}
                 />
 
-                <TextInput
-                    label="Address (optional)"
-                    value={address}
-                    onChangeText={setAddress}
-                    mode="outlined"
-                    multiline
-                    numberOfLines={2}
-                    textColor="#000"
-                    style={styles.input}
-                />
-
-                <Button
-                    mode="outlined"
-                    icon="map-marker"
-                    onPress={handleGetLocation}
-                    loading={gettingLocation}
-                    textColor="#000"
-                    style={styles.locationButton}>
-                    Use Current Location
-                </Button>
+                <Text variant="bodySmall" style={styles.locationInfo}>
+                    Location: {user?.location?.district || 'Not set'}
+                </Text>
 
                 <Button
                     mode="contained"
@@ -150,6 +122,11 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginBottom: 8,
     },
+    locationInfo: {
+        color: '#666',
+        marginBottom: 15,
+        fontStyle: 'italic',
+    },
     subtitle: {
         color: '#000',
         marginBottom: 20,
@@ -157,10 +134,6 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 15,
         backgroundColor: 'white',
-    },
-    locationButton: {
-        marginTop: 5,
-        marginBottom: 20,
     },
     saveButton: {
         marginTop: 10,
