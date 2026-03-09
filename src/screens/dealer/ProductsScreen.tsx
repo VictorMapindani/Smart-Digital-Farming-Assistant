@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, FlatList, RefreshControl } from 'react-native';
-import { Card, Text, FAB, Chip, Searchbar } from 'react-native-paper';
+import { Card, Text, FAB, Chip, Button } from 'react-native-paper';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { dealerService } from '../../services/dealerService';
@@ -13,7 +13,6 @@ const ProductsScreen = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   useFocusEffect(
     useCallback(() => {
@@ -39,17 +38,6 @@ const ProductsScreen = () => {
     setRefreshing(true);
     loadProducts();
   };
-
-  const filteredProducts = products.filter(product => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return true;
-
-    return (
-      product.name.toLowerCase().includes(query) ||
-      product.category.toLowerCase().includes(query) ||
-      product.description?.toLowerCase().includes(query)
-    );
-  });
 
   const renderProduct = ({ item }: { item: Product }) => {
     return (
@@ -83,15 +71,8 @@ const ProductsScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Searchbar
-        placeholder="Search products"
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        style={styles.searchBar}
-      />
-
       <FlatList
-        data={filteredProducts}
+        data={products}
         renderItem={renderProduct}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
@@ -102,12 +83,10 @@ const ProductsScreen = () => {
           <View style={styles.emptyContainer}>
             <Icon name="inventory" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
-              {searchQuery.trim() ? 'No matching products' : 'No products yet'}
+              No products yet
             </Text>
             <Text variant="bodyMedium" style={styles.emptySubtext}>
-              {searchQuery.trim()
-                ? 'Try a different name or category'
-                : 'Add your first product to get started'}
+              Add your first product to get started
             </Text>
           </View>
         }
@@ -125,12 +104,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
-  },
-  searchBar: {
-    marginHorizontal: 15,
-    marginTop: 12,
-    marginBottom: 4,
-    backgroundColor: 'white',
   },
   listContent: {
     padding: 15,

@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, FlatList, RefreshControl, Alert, ScrollView } from 'react-native';
-import { Card, Text, Button, Chip, ActivityIndicator } from 'react-native-paper';
+import { Card, Text, Button, Chip, ActivityIndicator, Searchbar } from 'react-native-paper';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { dealerService } from '../../services/dealerService';
 import { locationService } from '../../services/locationService';
@@ -26,6 +26,7 @@ const NearbyDealersScreen = () => {
   const [locationError, setLocationError] = useState('');
   const [interactionDealerIds, setInteractionDealerIds] = useState<Set<string>>(new Set());
   const [searchRadius, setSearchRadius] = useState(50); // Default 50km
+  const [searchQuery, setSearchQuery] = useState('');
 
   useFocusEffect(
     useCallback(() => {
@@ -123,6 +124,42 @@ const NearbyDealersScreen = () => {
       Alert.alert('Error', error.message || 'Failed to mark interaction');
     }
   };
+
+  const filteredWarehouses = warehouses.reduce<NearbyWarehouse[]>((acc, warehouse) => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) {
+      acc.push(warehouse);
+      return acc;
+    }
+
+    const matchesWarehouseOrDealer =
+      warehouse.name.toLowerCase().includes(query) ||
+      warehouse.dealerName.toLowerCase().includes(query) ||
+      warehouse.location.address?.toLowerCase().includes(query);
+
+    if (matchesWarehouseOrDealer) {
+      acc.push(warehouse);
+      return acc;
+    }
+
+    const filteredProducts = (warehouse.products || []).filter(product => {
+      return (
+        product.name.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query) ||
+        product.unit.toLowerCase().includes(query) ||
+        product.description?.toLowerCase().includes(query)
+      );
+    });
+
+    if (filteredProducts.length > 0) {
+      acc.push({
+        ...warehouse,
+        products: filteredProducts,
+      });
+    }
+
+    return acc;
+  }, []);
 
   const renderWarehouse = ({ item }: { item: NearbyWarehouse }) => {
     return (
@@ -265,9 +302,16 @@ const NearbyDealersScreen = () => {
             </Chip>
           ))}
         </ScrollView>
+
+        <Searchbar
+          placeholder="Search products (e.g. fertilizer, seed, fungicide)"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          style={styles.searchBar}
+        />
       </View>
       <FlatList
-        data={warehouses}
+        data={filteredWarehouses}
         renderItem={renderWarehouse}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
@@ -278,10 +322,12 @@ const NearbyDealersScreen = () => {
           <View style={styles.emptyContainer}>
             <Icon name="store" size={64} color="#708090" />
             <Text variant="titleMedium" style={styles.emptyText}>
-              No dealers found nearby
+              {searchQuery.trim() ? 'No matching dealers or products found' : 'No dealers found nearby'}
             </Text>
             <Text variant="bodyMedium" style={styles.emptySubtext}>
-              Try expanding your search radius or check back later
+              {searchQuery.trim()
+                ? 'Try a different product, dealer, or warehouse name'
+                : 'Try expanding your search radius or check back later'}
             </Text>
           </View>
         }
@@ -325,6 +371,10 @@ const styles = StyleSheet.create({
   },
   radiusChipText: {
     fontSize: 12,
+  },
+  searchBar: {
+    marginTop: 12,
+    backgroundColor: 'white',
   },
   centerContainer: {
     flex: 1,
