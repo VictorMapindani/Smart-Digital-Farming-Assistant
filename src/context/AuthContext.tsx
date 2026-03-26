@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { Alert } from 'react-native';
 import { User } from '../types';
 import { authService } from '../services/authService';
+import { notificationService } from '../services/notificationService';
 import auth from '@react-native-firebase/auth';
 
 interface AuthContextType {
@@ -46,6 +48,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (!user?.id) {
+      return;
+    }
+
+    const unsubscribe = notificationService.listenForUserNotifications(
+      user.id,
+      notification => {
+        Alert.alert(notification.title || 'AgriSphere', notification.body || 'You have a new update.');
+      },
+      error => {
+        console.warn('Notification listener error:', error.message);
+      },
+    );
+
+    return unsubscribe;
+  }, [user?.id]);
 
   const login = async (email: string, password: string) => {
     const userData = await authService.login(email, password);

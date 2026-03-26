@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, FlatList, RefreshControl, Alert, ScrollView } from 'react-native';
-import { Card, Text, Button, Chip, ActivityIndicator, Searchbar } from 'react-native-paper';
+import { Card, Text, Button, Chip, ActivityIndicator, Searchbar, SegmentedButtons } from 'react-native-paper';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { dealerService } from '../../services/dealerService';
 import { locationService } from '../../services/locationService';
@@ -27,6 +27,7 @@ const NearbyDealersScreen = () => {
   const [interactionDealerIds, setInteractionDealerIds] = useState<Set<string>>(new Set());
   const [searchRadius, setSearchRadius] = useState(50); // Default 50km
   const [searchQuery, setSearchQuery] = useState('');
+  const [marketMode, setMarketMode] = useState('find');
 
   useFocusEffect(
     useCallback(() => {
@@ -272,6 +273,22 @@ const NearbyDealersScreen = () => {
   return (
     <View style={styles.container}>
       <View style={styles.radiusFilterContainer}>
+        <SegmentedButtons
+          value={marketMode}
+          onValueChange={value => {
+            setMarketMode(value);
+            if (value === 'request') {
+              navigation.navigate('FarmerRequest' as never);
+              setMarketMode('find');
+            }
+          }}
+          buttons={[
+            { value: 'find', label: 'Find Dealers' },
+            { value: 'request', label: 'Request Offers' },
+          ]}
+          style={styles.modeToggle}
+        />
+
         <View style={styles.radiusHeader}>
           <Icon name="location-searching" size={20} color="#4CAF50" />
           <Text variant="bodyMedium" style={styles.radiusLabel}>
@@ -348,6 +365,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
+  },
+  modeToggle: {
+    marginBottom: 10,
   },
   radiusHeader: {
     flexDirection: 'row',

@@ -99,6 +99,14 @@ const DealerHomeScreen = () => {
             </Button>
             <Button
               mode="outlined"
+              icon="bullhorn"
+              onPress={() => navigation.navigate('Requests' as never)}
+              textColor="#000"
+              style={styles.actionButton}>
+              View Nearby Requests
+            </Button>
+            <Button
+              mode="outlined"
               icon="dashboard"
               onPress={() => navigation.navigate('Dashboard' as never)}
               textColor="#000"

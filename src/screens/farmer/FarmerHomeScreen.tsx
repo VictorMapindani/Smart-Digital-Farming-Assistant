@@ -189,6 +189,13 @@ const FarmerHomeScreen = () => {
             </Button>
             <Button
               mode="outlined"
+              icon="bullhorn"
+              onPress={() => navigation.navigate('FarmerRequest' as never)}
+              style={styles.actionButton}>
+              Request Offers
+            </Button>
+            <Button
+              mode="outlined"
               icon="dashboard"
               onPress={() => navigation.navigate('Dashboard' as never)}
               style={styles.actionButton}>

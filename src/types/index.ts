@@ -128,3 +128,48 @@ export interface CropStageInfo {
   };
 }
 
+export type ProductRequestStatus = 'open' | 'closed' | 'expired';
+
+export interface ProductRequest {
+  id: string;
+  farmer_id: string;
+  product_name: string;
+  category: string;
+  quantity: number;
+  budget?: number;
+  location: {
+    lat: number;
+    lng: number;
+  };
+  radius_km: number;
+  status: ProductRequestStatus;
+  selected_offer_id?: string;
+  expires_at?: Date;
+  created_at: Date;
+}
+
+export interface DealerOffer {
+  id: string;
+  request_id: string;
+  dealer_id: string;
+  price: number;
+  available_quantity: number;
+  warehouse_id: string;
+  message?: string;
+  created_at: Date;
+}
+
+export interface DealerNearbyRequest extends ProductRequest {
+  distanceKm: number;
+  farmerName: string;
+}
+
+export interface FarmerOfferView extends DealerOffer {
+  dealerName: string;
+  dealerRating: number;
+  dealerTotalRatings: number;
+  warehouseName: string;
+  warehouseDistanceKm: number;
+  eta: string;
+}
+

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -17,6 +17,8 @@ import ScanHistoryScreen from '../screens/farmer/ScanHistoryScreen';
 import FarmerDashboardScreen from '../screens/farmer/FarmerDashboardScreen';
 import NearbyDealersScreen from '../screens/farmer/NearbyDealersScreen';
 import AdvisoriesScreen from '../screens/farmer/AdvisoriesScreen';
+import FarmerRequestScreen from '../screens/farmer/FarmerRequestScreen';
+import FarmerOffersScreen from '../screens/farmer/FarmerOffersScreen';
 
 // Dealer Screens
 import DealerHomeScreen from '../screens/dealer/DealerHomeScreen';
@@ -26,80 +28,145 @@ import ProductsScreen from '../screens/dealer/ProductsScreen';
 import AddProductScreen from '../screens/dealer/AddProductScreen';
 import DealerDashboardScreen from '../screens/dealer/DealerDashboardScreen';
 import DealerOnboardingScreen from '../screens/dealer/DealerOnboardingScreen';
+import DealerRequestsScreen from '../screens/dealer/DealerRequestsScreen';
+import DealerOfferScreen from '../screens/dealer/DealerOfferScreen';
 
 // Common Screens
 import ProfileScreen from '../screens/common/ProfileScreen';
 import RatingScreen from '../screens/common/RatingScreen';
+import NotificationsScreen from '../screens/common/NotificationsScreen';
 
 import { useAuth } from '../context/AuthContext';
+import { notificationService } from '../services/notificationService';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const FarmerTabs = () => (
-  <Tab.Navigator
-    screenOptions={({ route }) => ({
-      tabBarIcon: ({ focused, color, size }) => {
-        let iconName: string;
+const FarmerTabs = () => {
+  const { user } = useAuth();
+  const [unreadCount, setUnreadCount] = useState(0);
 
-        if (route.name === 'Home') {
-          iconName = 'home';
-        } else if (route.name === 'Fields') {
-          iconName = 'agriculture';
-        } else if (route.name === 'Detect') {
-          iconName = 'camera-alt';
-        } else if (route.name === 'Dealers') {
-          iconName = 'store';
-        } else if (route.name === 'Profile') {
-          iconName = 'person';
-        } else {
-          iconName = 'help';
-        }
+  useEffect(() => {
+    if (!user?.id) {
+      setUnreadCount(0);
+      return;
+    }
 
-        return <Icon name={iconName} size={size} color={color} />;
-      },
-      tabBarActiveTintColor: '#4CAF50',
-      tabBarInactiveTintColor: 'gray',
-      headerShown: false,
-    })}>
-    <Tab.Screen name="Home" component={FarmerHomeScreen} />
-    <Tab.Screen name="Fields" component={FieldsScreen} />
-    <Tab.Screen name="Detect" component={DiseaseDetectionScreen} />
-    <Tab.Screen name="Dealers" component={NearbyDealersScreen} />
-    <Tab.Screen name="Profile" component={ProfileScreen} />
-  </Tab.Navigator>
-);
+    const unsubscribe = notificationService.watchUnreadCount(
+      user.id,
+      count => setUnreadCount(count),
+      () => setUnreadCount(0),
+    );
 
-const DealerTabs = () => (
-  <Tab.Navigator
-    screenOptions={({ route }) => ({
-      tabBarIcon: ({ focused, color, size }) => {
-        let iconName: string;
+    return unsubscribe;
+  }, [user?.id]);
 
-        if (route.name === 'Home') {
-          iconName = 'home';
-        } else if (route.name === 'Warehouses') {
-          iconName = 'warehouse';
-        } else if (route.name === 'Products') {
-          iconName = 'inventory';
-        } else if (route.name === 'Profile') {
-          iconName = 'person';
-        } else {
-          iconName = 'help';
-        }
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName: string;
 
-        return <Icon name={iconName} size={size} color={color} />;
-      },
-      tabBarActiveTintColor: '#4CAF50',
-      tabBarInactiveTintColor: 'gray',
-      headerShown: false,
-    })}>
-    <Tab.Screen name="Home" component={DealerHomeScreen} />
-    <Tab.Screen name="Warehouses" component={WarehousesScreen} />
-    <Tab.Screen name="Products" component={ProductsScreen} />
-    <Tab.Screen name="Profile" component={ProfileScreen} />
-  </Tab.Navigator>
-);
+          if (route.name === 'Home') {
+            iconName = 'home';
+          } else if (route.name === 'Fields') {
+            iconName = 'agriculture';
+          } else if (route.name === 'Detect') {
+            iconName = 'camera-alt';
+          } else if (route.name === 'Dealers') {
+            iconName = 'store';
+          } else if (route.name === 'Notifications') {
+            iconName = 'notifications';
+          } else if (route.name === 'Profile') {
+            iconName = 'person';
+          } else {
+            iconName = 'help';
+          }
+
+          return <Icon name={iconName} size={size} color={color} />;
+        },
+        tabBarActiveTintColor: '#4CAF50',
+        tabBarInactiveTintColor: 'gray',
+        headerShown: false,
+      })}>
+      <Tab.Screen name="Home" component={FarmerHomeScreen} />
+      <Tab.Screen name="Fields" component={FieldsScreen} />
+      <Tab.Screen name="Detect" component={DiseaseDetectionScreen} />
+      <Tab.Screen name="Dealers" component={NearbyDealersScreen} />
+      <Tab.Screen
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{
+          tabBarBadge: unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount) : undefined,
+        }}
+      />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
+};
+
+const DealerTabs = () => {
+  const { user } = useAuth();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setUnreadCount(0);
+      return;
+    }
+
+    const unsubscribe = notificationService.watchUnreadCount(
+      user.id,
+      count => setUnreadCount(count),
+      () => setUnreadCount(0),
+    );
+
+    return unsubscribe;
+  }, [user?.id]);
+
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName: string;
+
+          if (route.name === 'Home') {
+            iconName = 'home';
+          } else if (route.name === 'Warehouses') {
+            iconName = 'warehouse';
+          } else if (route.name === 'Products') {
+            iconName = 'inventory';
+          } else if (route.name === 'Requests') {
+            iconName = 'campaign';
+          } else if (route.name === 'Notifications') {
+            iconName = 'notifications';
+          } else if (route.name === 'Profile') {
+            iconName = 'person';
+          } else {
+            iconName = 'help';
+          }
+
+          return <Icon name={iconName} size={size} color={color} />;
+        },
+        tabBarActiveTintColor: '#4CAF50',
+        tabBarInactiveTintColor: 'gray',
+        headerShown: false,
+      })}>
+      <Tab.Screen name="Home" component={DealerHomeScreen} />
+      <Tab.Screen name="Warehouses" component={WarehousesScreen} />
+      <Tab.Screen name="Products" component={ProductsScreen} />
+      <Tab.Screen name="Requests" component={DealerRequestsScreen} />
+      <Tab.Screen
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{
+          tabBarBadge: unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount) : undefined,
+        }}
+      />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
+};
 
 const AppNavigator = () => {
   const { user, loading } = useAuth();
@@ -144,6 +211,16 @@ const AppNavigator = () => {
               component={RatingScreen}
               options={{ headerShown: true, title: 'Rate Dealer' }}
             />
+            <Stack.Screen
+              name="FarmerRequest"
+              component={FarmerRequestScreen}
+              options={{ headerShown: true, title: 'Request Offers' }}
+            />
+            <Stack.Screen
+              name="FarmerOffers"
+              component={FarmerOffersScreen}
+              options={{ headerShown: true, title: 'Live Offers' }}
+            />
           </>
         ) : !user.profileCompleted ? (
           <>
@@ -175,6 +252,11 @@ const AppNavigator = () => {
               name="Rating"
               component={RatingScreen}
               options={{ headerShown: true, title: 'Rate Farmer' }}
+            />
+            <Stack.Screen
+              name="DealerOffer"
+              component={DealerOfferScreen}
+              options={{ headerShown: true, title: 'Submit Offer' }}
             />
           </>
         )}

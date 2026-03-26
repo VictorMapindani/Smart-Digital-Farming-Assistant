@@ -1,5 +1,23 @@
 import messaging from '@react-native-firebase/messaging';
 import { Alert, Platform } from 'react-native';
+import { firestore } from '../config/firebase';
+
+export type AppNotification = {
+    id: string;
+    user_id: string;
+    type: 'offer_submitted' | 'offer_selected' | 'general';
+    title: string;
+    body: string;
+    data?: Record<string, string>;
+    read: boolean;
+    created_at: Date;
+};
+
+const parseAppNotification = (doc: any): AppNotification => ({
+    id: doc.id,
+    ...doc.data(),
+    created_at: doc.data().created_at?.toDate?.() || new Date(),
+}) as AppNotification;
 
 // Request notification permissions
 export const requestNotificationPermission = async (): Promise<boolean> => {
@@ -110,4 +128,135 @@ export const initializeNotifications = async (
         console.error('Error initializing notifications:', error);
         return null;
     }
+};
+
+export const notificationService = {
+    createInAppNotification: async (
+        userId: string,
+        title: string,
+        body: string,
+        type: AppNotification['type'] = 'general',
+        data?: Record<string, string>,
+    ): Promise<void> => {
+        try {
+            const ref = firestore().collection('app_notifications').doc();
+            await ref.set({
+                id: ref.id,
+                user_id: userId,
+                type,
+                title,
+                body,
+                data: data || {},
+                read: false,
+                created_at: new Date(),
+            });
+        } catch (error) {
+            console.error('Failed to create in-app notification:', error);
+        }
+    },
+
+    listenForUserNotifications: (
+        userId: string,
+        onNotification: (notification: AppNotification) => void,
+        onError?: (error: Error) => void,
+    ) => {
+        let isInitialSnapshot = true;
+
+        return firestore()
+            .collection('app_notifications')
+            .where('user_id', '==', userId)
+            .orderBy('created_at', 'desc')
+            .limit(20)
+            .onSnapshot(
+                snapshot => {
+                    if (isInitialSnapshot) {
+                        isInitialSnapshot = false;
+                        return;
+                    }
+
+                    snapshot.docChanges().forEach(change => {
+                        if (change.type !== 'added') return;
+                        const notification = parseAppNotification(change.doc);
+                        onNotification(notification);
+                    });
+                },
+                error => {
+                    onError?.(error as Error);
+                },
+            );
+    },
+
+    watchUserNotificationHistory: (
+        userId: string,
+        onChange: (notifications: AppNotification[]) => void,
+        onError?: (error: Error) => void,
+    ) => {
+        return firestore()
+            .collection('app_notifications')
+            .where('user_id', '==', userId)
+            .orderBy('created_at', 'desc')
+            .limit(100)
+            .onSnapshot(
+                snapshot => {
+                    const notifications = snapshot.docs.map(parseAppNotification);
+                    onChange(notifications);
+                },
+                error => {
+                    onError?.(error as Error);
+                },
+            );
+    },
+
+    watchUnreadCount: (
+        userId: string,
+        onChange: (count: number) => void,
+        onError?: (error: Error) => void,
+    ) => {
+        return firestore()
+            .collection('app_notifications')
+            .where('user_id', '==', userId)
+            .where('read', '==', false)
+            .onSnapshot(
+                snapshot => {
+                    onChange(snapshot.size);
+                },
+                error => {
+                    onError?.(error as Error);
+                },
+            );
+    },
+
+    markAsRead: async (notificationId: string): Promise<void> => {
+        try {
+            await firestore().collection('app_notifications').doc(notificationId).update({
+                read: true,
+            });
+        } catch (error) {
+            console.error('Failed to mark notification as read:', error);
+        }
+    },
+
+    markAllAsRead: async (userId: string): Promise<void> => {
+        try {
+            const snapshot = await firestore()
+                .collection('app_notifications')
+                .where('user_id', '==', userId)
+                .where('read', '==', false)
+                .get();
+
+            if (snapshot.empty) {
+                return;
+            }
+
+            const updates = snapshot.docs.map(doc =>
+                doc.ref.update({
+                    read: true,
+                }),
+            );
+
+            await Promise.all(updates);
+        } catch (error) {
+            console.error('Failed to mark all notifications as read:', error);
+        }
+    },
 };
