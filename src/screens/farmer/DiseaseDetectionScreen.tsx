@@ -6,6 +6,8 @@ import {
   Alert,
   ActivityIndicator,
   ScrollView,
+  PermissionsAndroid,
+  Platform,
 } from 'react-native';
 import { Button, Text, Card, Chip } from 'react-native-paper';
 import { launchImageLibrary, launchCamera, ImagePickerResponse } from 'react-native-image-picker';
@@ -40,8 +42,49 @@ const DiseaseDetectionScreen = () => {
     );
   };
 
-  const openCamera = () => {
-    launchCamera({ mediaType: 'photo', quality: 0.8 }, handleImageResponse);
+  const requestCameraPermission = async (): Promise<boolean> => {
+    if (Platform.OS !== 'android') {
+      return true;
+    }
+
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.CAMERA,
+        {
+          title: 'Camera Permission',
+          message: 'AgriSphere needs camera access to capture leaf images.',
+          buttonNeutral: 'Ask Me Later',
+          buttonNegative: 'Cancel',
+          buttonPositive: 'OK',
+        },
+      );
+
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    } catch {
+      return false;
+    }
+  };
+
+  const openCamera = async () => {
+    const hasPermission = await requestCameraPermission();
+
+    if (!hasPermission) {
+      Alert.alert(
+        'Permission Needed',
+        'Camera permission is required to capture an image.',
+      );
+      return;
+    }
+
+    launchCamera(
+      {
+        mediaType: 'photo',
+        quality: 0.8,
+        cameraType: 'back',
+        saveToPhotos: false,
+      },
+      handleImageResponse,
+    );
   };
 
   const openGallery = () => {
@@ -49,13 +92,21 @@ const DiseaseDetectionScreen = () => {
   };
 
   const handleImageResponse = (response: ImagePickerResponse) => {
-    if (response.didCancel || response.errorCode) {
+    if (response.didCancel) {
+      return;
+    }
+
+    if (response.errorCode) {
+      const errorMessage = response.errorMessage || response.errorCode;
+      Alert.alert('Camera Error', `Could not open camera: ${errorMessage}`);
       return;
     }
 
     if (response.assets && response.assets[0]) {
       setImageUri(response.assets[0].uri || null);
       setResult(null);
+    } else {
+      Alert.alert('Camera Error', 'No image was captured. Please try again.');
     }
   };
 
