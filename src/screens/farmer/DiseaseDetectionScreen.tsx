@@ -243,6 +243,15 @@ const DiseaseDetectionScreen = () => {
               <Image source={{ uri: imageUri }} style={styles.image} />
             </Card>
 
+            <Button
+              mode="outlined"
+              icon="camera-retake"
+              onPress={handleImagePicker}
+              disabled={detecting || saving}
+              style={styles.reselectButton}>
+              Retake / Reselect Image
+            </Button>
+
             {!result ? (
               <Button
                 mode="contained"
@@ -282,6 +291,14 @@ const DiseaseDetectionScreen = () => {
                     disabled={saving}
                     style={styles.saveButton}>
                     Save Scan
+                  </Button>
+                  <Button
+                    mode="outlined"
+                    icon="camera-retake"
+                    onPress={handleImagePicker}
+                    disabled={saving}
+                    style={styles.reselectFromResultButton}>
+                    Retake / Reselect Image
                   </Button>
                   <Button
                     mode="outlined"
@@ -344,6 +361,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#4CAF50',
     paddingVertical: 5,
   },
+  reselectButton: {
+    marginBottom: 12,
+  },
   resultCard: {
     backgroundColor: 'white',
     marginBottom: 20,
@@ -376,6 +396,9 @@ const styles = StyleSheet.create({
     marginTop: 20,
     backgroundColor: '#4CAF50',
     paddingVertical: 5,
+  },
+  reselectFromResultButton: {
+    marginTop: 10,
   },
   newScanButton: {
     marginTop: 10,
