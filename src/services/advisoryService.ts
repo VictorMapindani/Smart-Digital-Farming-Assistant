@@ -1,6 +1,6 @@
 import { firestore } from '../config/firebase';
 import { CropAdvisory, CropStage, Field, CropStageInfo } from '../types';
-import { differenceInDays } from 'date-fns';
+import { differenceInDays, differenceInMinutes } from 'date-fns';
 
 // Crop stage definitions (days from planting)
 export const CROP_STAGES: CropStageInfo[] = [
@@ -207,7 +207,7 @@ export const advisoryService = {
         if (
           !latestAdvisory ||
           latestAdvisory.stage !== currentStage ||
-          differenceInDays(new Date(), latestAdvisory.createdAt) >= 7
+          differenceInDays(new Date(), latestAdvisory.createdAt) >= 7 //differenceInMinutes(new Date(), latestAdvisory.createdAt) >= 2 isa iyi kana uchida minutes (apa is 2 min)
         ) {
           const advisory = await advisoryService.generateAdvisory(field);
           newAdvisories.push(advisory);
