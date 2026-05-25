@@ -207,7 +207,7 @@ export const advisoryService = {
         if (
           !latestAdvisory ||
           latestAdvisory.stage !== currentStage ||
-          differenceInDays(new Date(), latestAdvisory.createdAt) >= 7 //differenceInMinutes(new Date(), latestAdvisory.createdAt) >= 2 isa iyi kana uchida minutes (apa is 2 min)
+          differenceInMinutes(new Date(), latestAdvisory.createdAt) >= 1 //differenceInMinutes(new Date(), latestAdvisory.createdAt) >= 2 isa iyi kana uchida minutes (apa is 2 min)
         ) {
           const advisory = await advisoryService.generateAdvisory(field);
           newAdvisories.push(advisory);
